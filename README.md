@@ -10,7 +10,7 @@
 | `experiment-audit` | 审计 ML 运行、评估、报错及性能 | 当前模式的结论与证据；profiling 区分端到端耗时和显存/RAM 峰值口径 |
 | `autoresearch-loop` | 从研究目标到实验、独立评估和迭代 | Coordinator 与 8 个内部 worker；含预算、证据注册、状态恢复和运行索引 |
 | `literature-review` | 多篇文献的证据比较与正式综述 | 围绕问题的比较、来源和证据缺口 |
-| `paper-review` | 讲解已提供论文的机制与实验 | 问题、方法、证据和局限 |
+| `paper-review` | 按标题、链接或原文讲解论文；缺原文时主动联网获取 | 问题、方法、证据和局限 |
 | `choose-research` | 比较研究方向并作取舍 | 一个主方向、关键重叠、首个证伪实验和失败响应 |
 | `commit-helper` | 将混杂改动整理为功能提交 | 逐提交核对、按授权 push；独立分支合并前确认，同步本地 main 并恢复 stash |
 | `result-analyzer` | 分析已产生的反常实验结果 | 核对条件、重算统计、竞争解释及区分实验 |

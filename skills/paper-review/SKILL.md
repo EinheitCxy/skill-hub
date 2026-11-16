@@ -11,7 +11,8 @@ Explain the supplied paper in Chinese for technical readers through its problem,
 
 ## Establish the source
 
-- When given a title, link, or incomplete material, use available retrieval tools to obtain the original paper from an authoritative source. Verify title, authors, and version before analysis; ask only if ambiguity remains material after checking available sources.
+- When given a title, link, or incomplete material (including a DOI), proactively use available retrieval tools to obtain a publicly accessible PDF or full-text HTML from an authoritative source; seek the appendix and supplementary material too. Do not require an upload before attempting retrieval. Verify title, authors, and version before analysis; ask only if ambiguity remains material after checking available sources.
+- Read the full text and available appendices relevant to the requested explanation before making detailed method or experiment claims. Cite the source URL and sections/pages, identify the version actually read, and state which appendices or supplements could not be obtained.
 - Respect an explicit request to use only supplied materials. Retrieval is not permission to bypass access controls or acquire paid content.
 - If the full text cannot be obtained, state exactly what was read (for example abstract, selected pages, or supplement). Limit conclusions to that material; never present an abstract-only explanation as a full-paper review.
 - Distinguish the paper itself, user-provided annotations, and external supplementary sources. Attach source/version anchors to claims; do not attribute repository behavior or another paper's claims to this paper without evidence.
