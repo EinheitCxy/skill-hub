@@ -11,6 +11,7 @@
 | `autoresearch-loop` | 从研究目标到实验、独立评估和迭代 | Coordinator 与 8 个内部 worker；含预算、证据注册、状态恢复和运行索引 |
 | `literature-review` | 多篇文献的证据比较与正式综述 | 围绕问题的比较、来源和证据缺口 |
 | `paper-review` | 按标题、链接或原文讲解论文；缺原文时主动联网获取 | 问题、方法、证据和局限 |
+| `grad-app-writer` | 根据申请材料起草或修改研究生申请 SoP、PS、简答和补充说明 | 可直接粘贴的正文与独立核查；缺少关键事实时先澄清 |
 | `choose-research` | 比较研究方向并作取舍 | 一个主方向、关键重叠、首个证伪实验和失败响应 |
 | `commit-helper` | 将混杂改动整理为功能提交 | 逐提交核对、按授权 push；独立分支合并前确认，同步本地 main 并恢复 stash |
 | `result-analyzer` | 分析已产生的反常实验结果 | 核对条件、重算统计、竞争解释及区分实验 |
@@ -153,6 +154,8 @@ uv run python -m unittest discover -s skills/choose-research/scripts -p 'test_*.
 ```
 
 Claude Code 可用时，运行 `claude plugin validate .` 检查插件清单。正式报告的内容与渲染仍需按对应 skill 的交付要求验证。
+
+`grad-app-writer` 提供三条可独立运行的[回归用例](skills/grad-app-writer/tests/regression.md)，覆盖数值来源、课程状态和未经确认的经历。
 
 完整 loop 测试：
 
