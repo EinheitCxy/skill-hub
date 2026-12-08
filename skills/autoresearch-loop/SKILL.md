@@ -94,6 +94,11 @@ specialized worker or engineering skill.
 5. Reconcile the machine state with registered evidence. Conversation claims
    do not repair a missing receipt, gate, artifact, or checkpoint.
 
+When User proposes a cause or fix, [record it with its source as a hypothesis](references/prompt-contracts.md#task-local-context-pack).
+Check it against the Research Plan and registered evidence, or dispatch the smallest distinguishing check.
+Explain contradictory evidence to User before proceeding within scope. Test an explicitly requested
+candidate under existing gates and keep its proposed effect provisional.
+
 ## User-Approved Limits
 
 Before first execution, request and record both User-approved controls:

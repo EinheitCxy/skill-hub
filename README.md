@@ -26,6 +26,8 @@
 - `experiment-audit`：请求全流程耗时、显存或内存峰值时加载 `references/profiling.md`，覆盖代表输入、冷暖缓存、阶段边界、GPU 同步、统计窗口与峰值口径。诊断 trace 与最终性能测量分开。`profile` 是 skill 工作模式；现有 snapshot 脚本仅在需要项目盘点时用 `--mode orient`，不是 profiler。
 - `teacher`：请求结合源码理解模型时，追踪真实调用链，解释输入输出、tensor shapes 与数学操作并链接代码位置；区分静态推导和运行观测，不强制先做课程规划或测验。
 
+排查故障和解释实验结果时，先确认目标、已观察到的现象和必须遵守的约束。用户提出的原因或修法保留来源，先用日志、代码或对照数据核实。证据指向别处时，说明哪项检查推翻了原猜测，并在授权范围内处理真实问题。`autoresearch-loop` 在任务简报和决策记录中保留这一区分。
+
 `autoresearch-loop` 及其 8 个内部 worker 已完整收录在本仓库的 `skills/` 中；Runtime Navigation 已内置，无需补丁或另一个仓库。详见 [自动研究循环](skills/autoresearch-loop/README.zh.md)。
 
 新增三项独立工作流按需使用：结果诊断不自动切换研究方向，作图不替代数据验证，分功能提交不默认加入实验中间数据或缓存。`commit-helper` 按当前会话授权决定是否提交和 push，加载 skill 本身不代表发布授权。在独立分支上完成提交后，会确认是否直接合入 `main`；同意后先完成远端合并，再 fetch 并 fast-forward 本地 `main`。切换或同步前有未提交改动时先 stash，完成后在原分支及原 worktree 恢复；遇到分叉或恢复冲突时报告剩余处理。

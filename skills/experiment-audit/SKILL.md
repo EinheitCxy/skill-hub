@@ -39,6 +39,10 @@ Return only the fields needed to make the next action safe.
 
 For a full operational handoff, also include repository identity, fixed/editable/generated boundaries, prerequisites, evidence status, validation results, unrun checks, and the next safe action.
 
+## Debugging a Suggested Cause or Fix
+
+When a request includes a diagnosis or proposed remedy, identify the outcome, observed symptom, and explicit constraints. Keep the suggestion attributed to its source and check it against repository evidence before editing. For a multi-step diagnosis, briefly tell the user the mismatch, what the evidence says about their suggestion, and the action that follows. Use [Root-Cause Discipline](references/evidence-and-command-integrity.md#root-cause-discipline) to select the check and verify the original failure after an authorized fix.
+
 ## Non-Negotiable Evidence
 
 - Prefer current source and config over stale README examples; report conflicts.

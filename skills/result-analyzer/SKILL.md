@@ -30,6 +30,8 @@ State each conclusion under the correct layer:
 
 For each mechanism hypothesis, name at least one credible alternative and the smallest discriminating check. Prefer replaying matched samples, inspecting recorded actions or trajectories, and targeted evaluator checks before a costly new training run.
 
+When the user proposes a mechanism or intervention, retain its source and test its prediction against the recomputed observation and a credible alternative. State which evidence supports, contradicts, or leaves it unresolved, and let that finding guide the next check. Preserve explicit experiment constraints and distinguish an intentional test of a user-proposed hypothesis from evidence that the hypothesis is true.
+
 ## Evidence Boundary
 
 - A changed aggregate is not proof of a causal mechanism.

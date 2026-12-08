@@ -62,6 +62,13 @@ The Coordinator may add a concise ResearchState or cycle summary as a
 registered input artifact; it must not inject an unversioned reconstruction of
 prior conversation.
 
+When a task depends on a suggested cause or intervention, keep the research
+objective, success criteria, and binding constraints in the Research Plan or
+Current Task Contract. Record the suggestion and its source in a task-local
+registered input and keep it labelled as a hypothesis in the Task Context Pack.
+Use Evidence Inputs for artifacts that can test it. Keep suggestions that would
+bias independent evaluation out of the evaluator's materials under partial blinding.
+
 A worker-start hook may load:
 
 - the task-local `brief.md`;
@@ -111,6 +118,10 @@ decision_recommendation: keep
 sensitive/irreversible/external action; `needs_user` remains the last resort
 for genuine user-only decisions.
 `decision_recommendation` is advisory and cannot mutate ResearchState.
+
+If a suggestion materially shaped the task, record its source and the evidence
+that supports, contradicts, or leaves it unresolved under the existing report
+headings. Give the next discriminating check when the question remains open.
 
 The body contains every heading:
 
