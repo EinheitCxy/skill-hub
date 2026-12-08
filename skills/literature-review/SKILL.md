@@ -21,11 +21,11 @@ Do not edit files for an analysis-only request. Do not add external sources to a
 3. Compare the mechanism, task, baselines, metric, and relevant runtime or quality constraints.
 4. State verified findings, scoped inferences, unknowns, and the cheapest next evidence check.
 
-Read [evidence-contract.md](references/evidence-contract.md) before extracting claims and [synthesis-and-comparison.md](references/synthesis-and-comparison.md) before making a cross-source judgment.
+Consult [evidence-contract.md](references/evidence-contract.md) when source identity, evidence level, or attribution is unclear. Use [synthesis-and-comparison.md](references/synthesis-and-comparison.md) when reconciling different protocols, metrics, or conflicting findings.
 
 ## Formal Review
 
-Use the focused-comparison rules, then read [corpus-workflow.md](references/corpus-workflow.md) to freeze identities, coverage, inclusion decisions, and deduplication. Create per-item evidence cards and a thematic synthesis; retain negative results and conditions with every reported metric. For a canonical document, read [deliverable-validation.md](references/deliverable-validation.md) and run the applicable artifact checks:
+Apply the focused-comparison rules and both guides above, then read [corpus-workflow.md](references/corpus-workflow.md) to freeze identities, coverage, inclusion decisions, and deduplication. Create per-item evidence cards and a thematic synthesis; retain negative results and conditions with every reported metric. For a canonical document, read [deliverable-validation.md](references/deliverable-validation.md) and run the applicable artifact checks:
 
 ```bash
 uv run --with bibtexparser python <skill-dir>/scripts/validate_research_artifacts.py \

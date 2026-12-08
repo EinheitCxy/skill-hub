@@ -43,8 +43,8 @@ STAGE_FIELDS = frozenset(
     }
 )
 TASK_OWNERS = frozenset({"coordinator", "subagent"})
-REPORT_TEMPLATE = (
-    Path(__file__).parents[2] / "assets" / "research-project" / "report.md"
+WORKSPACE_GUIDE = (
+    Path(__file__).parents[2] / "assets" / "research-project" / "README.md"
 )
 RESEARCH_STATE_FIELDS = frozenset(
     {
@@ -524,8 +524,7 @@ def initialize_project(root: Path, profile: Path) -> ProjectLayout:
     if errors:
         raise ValueError(f"invalid research graph: {'; '.join(errors)}")
     preflight_graph_skills(graph)
-    if not REPORT_TEMPLATE.is_file():
-        raise FileNotFoundError(f"report template does not exist: {REPORT_TEMPLATE}")
+    guide = WORKSPACE_GUIDE.read_text(encoding="utf-8")
 
     layout = ProjectLayout.from_root(root)
     research = root / ".research"
@@ -566,10 +565,7 @@ def initialize_project(root: Path, profile: Path) -> ProjectLayout:
     ):
         ledger.touch()
 
-    (research / "report.md").write_text(
-        REPORT_TEMPLATE.read_text(encoding="utf-8"),
-        encoding="utf-8",
-    )
+    (research / "README.md").write_text(guide, encoding="utf-8")
     checkpoint = {
         "revision": 0,
         "reason": "initialization",

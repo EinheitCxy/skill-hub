@@ -1,6 +1,6 @@
 ---
 name: experiment-audit
-description: "Inspect how an ML project actually runs, profile end-to-end latency and GPU/host memory peaks, or diagnose a training, checkpoint, evaluation, or packaging issue from repository evidence. Use for repository walkthroughs, runbooks, and operational diagnosis; not generic feature implementation."
+description: "Inspect how an ML project actually runs, profile end-to-end latency and GPU/host memory peaks, or diagnose a training, checkpoint, evaluation, or packaging issue from repository evidence. Use for repository walkthroughs, runbooks, failed execution, and tracing which code or configuration produced an artifact."
 ---
 
 # Experiment Audit
@@ -9,6 +9,8 @@ description: "Inspect how an ML project actually runs, profile end-to-end latenc
 
 Give a repository-specific answer grounded in inspected files, commands, logs, or artifacts. Label facts, inference, guidance, and unknowns separately. Keep the response limited to the user's operational mode: `orient`, `train`, `resume`, `evaluate`, `debug`, `profile`, or `package`.
 
+The snapshot collector writes to stdout. Inspect it there for a one-off audit. If a saved diagnostic is requested, use the existing run directory or `outputs/<run-id>/`. Use the trainer’s existing weight path for resume and link it directly.
+
 ## Start Small
 
 1. Restate the requested outcome and whether it authorizes reading, diagnosis, execution, modification, or packaging. Explanation and diagnosis are read-only by default.
@@ -16,7 +18,7 @@ Give a repository-specific answer grounded in inspected files, commands, logs, o
 3. Use `uv run python <skill-dir>/scripts/collect_repo_snapshot.py <path> --mode <mode>` only when the repository root, Git state, or likely entrypoints are unclear. It inventories names; it does not prove behavior. For `profile`, use the helper’s existing `orient` mode only if this inventory is needed.
 4. Report the answer for the selected mode. Do not turn an orientation request into a runbook or a diagnosis into a fix unless asked.
 
-Read [operation-modes.md](references/operation-modes.md) for the chosen mode. Read the following only when their topic is in scope:
+Use the mode table below for a narrow operational question. Consult [operation-modes.md](references/operation-modes.md) when the operation requires a fuller procedure. Read the following only when their topic is in scope:
 
 - [profiling.md](references/profiling.md) for representative inputs, cache states, stage boundaries, GPU synchronization, end-to-end timing, and memory peak definitions;
 - [ml-execution-contract.md](references/ml-execution-contract.md) for commands, configuration, checkpoints, evaluation, or runtime;

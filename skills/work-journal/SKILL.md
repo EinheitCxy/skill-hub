@@ -41,7 +41,7 @@ For long jobs, save job/session IDs, log paths, last check time, and status comm
 
 On meaningful changes, briefly report action, observation, implication and limits, and next step, with evidence links. Avoid empty activity claims.
 
-Follow the host's or user's update cadence; otherwise use roughly 60-second responsive points during active work. Report after blocked tools return. During waits, give actual job state and the last check time without inventing progress. Journal by event, not by timer. This skill provides no independent wakeups.
+Follow the host's or user's update cadence. Otherwise report a new result, decision, blocker, or requested status. During waits, give actual job state and the last check time without inventing progress. Journal by event, not by timer. This skill provides no independent wakeups.
 
 Answer status questions with a short snapshot, then continue authorized work. A retrospective-only request does not authorize future steps.
 

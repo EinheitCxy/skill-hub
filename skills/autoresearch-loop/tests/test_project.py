@@ -23,7 +23,7 @@ ASSET = (
     / "research-project"
     / "research.yaml"
 )
-REPORT_ASSET = ASSET.with_name("report.md")
+GUIDE_ASSET = ASSET.with_name("README.md")
 
 GRAPH_FIELDS = {"schema_version", "profile", "start_stage", "limits", "stages"}
 LIMIT_FIELDS = {
@@ -497,9 +497,10 @@ def test_initialize_creates_required_research_files(tmp_path: Path):
         layout.budget_settlements,
     ):
         assert ledger.read_text(encoding="utf-8") == ""
-    assert (tmp_path / ".research" / "report.md").read_text(
+    assert not (tmp_path / ".research" / "report.md").exists()
+    assert (tmp_path / ".research" / "README.md").read_text(
         encoding="utf-8"
-    ) == REPORT_ASSET.read_text(encoding="utf-8")
+    ) == GUIDE_ASSET.read_text(encoding="utf-8")
     assert layout.cycles.is_dir()
     assert layout.runs.is_dir()
     assert layout.artifact_index.parent.is_dir()

@@ -26,6 +26,8 @@ Do not invent, interpolate, or cosmetically adjust measured values to make a fig
 
 Read [figure-contract.md](references/figure-contract.md) when defining panels, statistics, captions, or the regeneration record. Read [review-and-rendering.md](references/review-and-rendering.md) before delivery when layout, accessibility, or export quality matters.
 
+Follow the requested path or existing manuscript layout. Otherwise put finished figure exports in `reports/figures/` and reusable plotting code in `scripts/`. Link the existing input data. Create only the directories used.
+
 ## Select Tools Only When Needed
 
 Check which optional visualization skills and libraries are actually available before choosing one. Use one only when it fits the requested output: `scientific-figure-making` or `scientific-visualization` for publication figures, `matplotlib` for precise static control, and `plotly` for requested interactive inspection. Read the selected skill before use. If an optional skill is absent, use an appropriate available plotting library directly (for example Matplotlib for static figures or Plotly for requested interaction); do not fabricate a skill invocation or treat a missing optional skill as a blocker. If no suitable tool can run, provide the plotting specification and identify the rendering limit rather than claiming a completed figure. Do not load all skills or create a plotting tutorial.

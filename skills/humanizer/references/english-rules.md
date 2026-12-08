@@ -24,7 +24,7 @@ Read only for English prose selected for editing. Shared constraints in `../SKIL
 
 A writing sample overrides the patterns: match its sentence length, vocabulary, punctuation (including dash frequency), openings, transitions, and deliberate quirks. Without a sample, preserve opinions, uncertainty, mixed feelings, humor, and asides in personal writing; reactions may be added where the voice calls for them. Keep technical, reference, legal, and factual prose neutral and plain.
 
-- Pasted text: return the draft, a short list of remaining patterns, and the final rewrite.
+- Pasted prose: return the checked final rewrite. Include a draft comparison or editorial notes when requested. For review alone, return findings and examples.
 - Named file: run the same checks, write only the final prose, and summarize changes. Preserve code blocks, inline code, commands, paths, YAML metadata, data, and link targets.
 - Embedded in another task (such as a PR, commit message, or document): return only the final text.
 

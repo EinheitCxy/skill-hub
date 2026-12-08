@@ -1,6 +1,6 @@
 ---
 name: result-analyzer
-description: "Diagnose surprising or conflicting experiment results from data, evaluation, and protocol evidence. Use for success-rate changes, regressions, ablations, quantization comparisons, or missing/failed trial analysis; not for choosing a new research direction."
+description: "Diagnose surprising or conflicting experiment results from data, evaluation, and protocol evidence. Use for changes in measured outcomes, including the effect of missing or failed trials on an aggregate."
 ---
 
 # Result Analyzer
@@ -8,6 +8,8 @@ description: "Diagnose surprising or conflicting experiment results from data, e
 ## Outcome
 
 Explain what the available evidence supports, what it does not, and the lowest-cost check that separates the live explanations. Diagnosis alone does not authorize new experiments or code changes. Execute a targeted check when the user has requested or authorized it; otherwise provide its protocol. Route an explicit research-direction decision to `choose-research`.
+
+For a count, metric definition, or arithmetic check, inspect the relevant records or evaluator and report the answer with its denominator (if applicable) and source. Use the comparison workflow below when explaining a difference.
 
 ## Establish the Comparison Contract
 
@@ -37,6 +39,8 @@ For each mechanism hypothesis, name at least one credible alternative and the sm
 - Separate a missing result from a failed result and from an excluded sample; report the handling rule and its impact.
 - Keep negative or null findings when they rule out an explanation.
 - State what would change the conclusion and what remains unknown.
+
+Answer in chat by default. For a requested standalone report, follow the project convention or write `reports/<topic>.md`. Link the run evidence in place.
 
 ## Default Report
 

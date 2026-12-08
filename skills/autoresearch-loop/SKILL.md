@@ -68,6 +68,8 @@ Do not use it for a one-paper summary, one isolated code repair, one environment
 setup, or a normal feature request with no research loop. Route those to the
 specialized worker or engineering skill.
 
+Honor requested paths and repository conventions. For a new standalone experiment with no convention, put run-specific logs, config snapshots, and training weights under `outputs/<run-id>/` (weights in `checkpoints/`). Keep reusable scripts in the project code or `scripts/`. Keep controller-managed receipts, evidence, and task reports at their assigned paths under `.research/`. At handoff link the accepted report directly; export to `reports/` only when a deliverable is requested and its release is authorized. Create directories when writing their first file.
+
 ## Start or Resume
 
 1. Read project instructions and the current Research Plan (`research-charter`).
