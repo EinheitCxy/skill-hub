@@ -106,15 +106,11 @@ family, destructive actions, and external side effects.
 
 ### Resource Budget (internal: Budget Envelope)
 
-Confirm wall/CPU/GPU time, GPU type, storage, official candidates, retries,
-debug candidates, and `loop-subagent-bound`.
-GPU execution requires a host-backed device; `sandbox-no-device` is a blocking
-environment result, never CPU fallback. Provider usage that cannot be measured
-locally is optional audit metadata; a reservation may be detached through the
-control plane when measured settlement is not available (see
-`references/environment-executor.md`).
-Defaults are proposals, not approval. Every task and run still reserves a
-finite slice and every run has a finite timeout.
+Confirm the storage allowance and execution environment. Storage is the only default hard cap.
+Up to **100 GPU-hours** across devices is a normal total estimate. Record planned and measured
+wall/CPU/GPU usage, surface larger GPU estimates, and honor explicit caps and `loop-subagent-bound`.
+GPU runs require host-backed devices. See `references/environment-executor.md` for readiness
+and unmeasured usage. Reserve storage and set a finite command timeout for each run.
 A legacy budget schema with `cost_usd` or `model_tokens` migrates to v1 exactly
 once via a recorded receipt; it is not re-triggered per new task.
 
@@ -178,8 +174,8 @@ Repeat only while state, gates, and remaining budget allow:
    key, and finite retrieval-budget contract, then registers its decision and
    result artifacts before a worker can receive them. A `not_selected` result
    is a normal bounded fallback, not a user gate.
-   Open the task with a finite Task Budget Allocation (`Budget Slice`), disjoint editable paths,
-   `brief.md`, and one designated `report.md`.
+   Set `budget_slice.wall_seconds: null` unless a task wall cap is explicitly approved.
+   Open the task with disjoint editable paths, `brief.md`, and one designated `report.md`.
 4. Select up to the approved Parallel Worker Limit (`loop-subagent-bound`) independent tasks. Proactively
    fan out to more workers when independent tasks and budget allow; use fewer
    only when candidates, budget, hardware, or isolation do not support safe

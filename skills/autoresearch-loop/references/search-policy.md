@@ -31,8 +31,8 @@ efficiency/systems, refine, debug, ablate, replicate, and pivot.
 
 A debug node repairs execution without asserting a new scientific claim.
 Debug depth increases from its parent and is bounded by graph
-`max_debug_depth`; `debug_candidates` and `retries` remain separate approved
-budget quotas.
+`max_debug_depth`. Apply separate project quotas for `debug_candidates` and
+`retries` when the approved budget sets them.
 
 ## Three-slot parallel policy
 
@@ -61,14 +61,14 @@ An official node may receive `keep`, `discard`, `inconclusive`, `debuggable`,
 obligation for a correctly parented debug child at the next debug depth.
 Ordinary descendants of that branch remain blocked until the obligation is
 satisfied. A debug child cannot receive `keep` as a scientific result. The
-debug child is re-evaluated through the ordered hard gates; this loop is
-bounded by the approved `retries`/`debug_candidates` quota, stays
-self-recoverable while quota remains, and becomes `needs_user` or `failed`
-only on exhaustion.
+debug child is re-evaluated through the ordered hard gates. Use the graph's
+debug-depth bound and honor explicit project quotas for retries or debug
+candidates.
 Before escalating a recoverable failure (`blocked`/`inconclusive`/`debuggable`)
 to a debug child or `needs_user`, the Coordinator runs ONE bounded Reflexion
 step (`.research/reflections.jsonl`; cap 20 stored per candidate, inject <=5,
-`max_retry_attempts` from the `retries` quota) that re-dispatches with the
+`max_retry_attempts` from an explicit `retries` quota or the normal per-candidate
+Reflexion bound) that re-dispatches with the
 reflected alternative approach in the Task Context Pack; only on
 `should_retry=False` or quota exhaustion does the debug child or escalation
 proceed.
@@ -97,15 +97,15 @@ recommend a promotion; it cannot write either pointer.
 
 - success criterion reached;
 - pending user gate or requested boundary change;
-- total cost or wall-time budget exhausted;
-- official candidate budget exhausted;
+- storage budget exhausted;
+- an explicitly configured wall-time or official candidate budget exhausted;
 - convergence without material gain;
 - no valid independent candidate; or
 - user stop requested.
 
-Nullable aggregate cost/token limits are not exhaustion. Every concrete task
-and run still declares a finite budget slice and timeout. The policy pauses
-rather than widening scope, changing EvaluationSpec, or increasing budget.
+A null project limit leaves that resource available for planning. Runs have
+finite command timeouts. A scope, EvaluationSpec, or budget expansion goes
+through its existing approval gate.
 
 ## Invalid examples
 

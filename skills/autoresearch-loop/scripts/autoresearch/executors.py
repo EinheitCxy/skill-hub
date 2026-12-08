@@ -551,11 +551,15 @@ def _collect_and_settle_locked(
             "output_paths and expected_artifact_types cardinality differs"
         )
 
-    # A run with provider GPU usage can never be settled (usage is unknown);
-    # detect that BEFORE registering any output artifact so a non-settleable
-    # run detaches its reservation instead of leaving registered artifacts
-    # pointing at a run whose state never advances.
-    if _run_requires_detach(state):
+    # An explicit GPU cap needs measured usage. The default disk-only budget
+    # can settle verified storage even when GPU usage is unmeasured.
+    resource_limits = spec.get("resource_limits")
+    if not isinstance(resource_limits, Mapping):
+        raise ValueError("durable run resource limits are missing")
+    if (
+        _run_requests_gpu(resource_limits)
+        and read_json(layout.budget)["limits"]["gpu_seconds"] is not None
+    ):
         terminal = _detach_run_locked(layout, state, state_path)
         return dict(terminal["collection_result"])
 
@@ -653,14 +657,7 @@ def _storage_accounting(
     }
 
 
-def _run_requires_detach(state: Mapping[str, Any]) -> bool:
-    """A run with provider GPU usage has unknown usage and must detach, not settle."""
-    spec = state.get("spec")
-    if not isinstance(spec, Mapping):
-        return False
-    limits = spec.get("resource_limits")
-    if not isinstance(limits, Mapping):
-        return False
+def _run_requests_gpu(limits: Mapping[str, Any]) -> bool:
     return limits.get("gpu_seconds", 0) > 0 or limits.get("gpu_type") is not None
 
 
@@ -698,23 +695,16 @@ def _settlement_actual(
     limits = spec.get("resource_limits")
     if not isinstance(limits, Mapping):
         raise ValueError("durable run resource limits are missing")
-    actual: JsonObject = {}
+    actual: JsonObject = {"storage_bytes": accounting["charged_bytes"]}
     for field in ("cpu_seconds",):
         if field in limits:
             actual[field] = 0
-    if limits.get("gpu_seconds", 0) > 0 or limits.get("gpu_type") is not None:
-        raise ValueError(
-            "provider GPU usage is unknown; reservation-detach is required "
-            "instead of recording zero"
-        )
     if "wall_seconds" in limits:
         actual["wall_seconds"] = min(
             limits["wall_seconds"], state.get("duration_ms", 0) / 1000
         )
     if "gpu_type" in limits:
         actual["gpu_type"] = limits["gpu_type"]
-    if "storage_bytes" in limits:
-        actual["storage_bytes"] = accounting["charged_bytes"]
     return actual
 
 
@@ -848,7 +838,7 @@ def _validate_run_spec(
             "run resource_limits has unknown field: "
             f"{sorted(unknown_resource)[0]}"
         )
-    if resource_limits.get("gpu_seconds", 0) > 0 or resource_limits.get("gpu_type") is not None:
+    if _run_requests_gpu(resource_limits):
         _require_gpu_host_readiness()
     if len(spec.output_paths) != len(spec.expected_artifact_types):
         # Collection owns the public rejection so execution may still capture

@@ -16,7 +16,11 @@ from autoresearch.artifacts import (
     verify_artifact,
 )
 from autoresearch.contracts import EnvironmentSpec, RunSpec
-from autoresearch.governance import reserve_budget
+from autoresearch.governance import (
+    record_gate_receipt,
+    request_gate,
+    reserve_budget,
+)
 from autoresearch.io import (
     atomic_write_json,
     read_json,
@@ -25,7 +29,7 @@ from autoresearch.io import (
 )
 
 
-EXPECTED_DEFAULT_LIMITS = {
+EXPECTED_FINITE_LIMITS = {
     "wall_seconds": 86_400,
     "cpu_seconds": 86_400,
     "gpu_type": None,
@@ -112,9 +116,9 @@ def file_snapshot(root: Path) -> dict[str, str]:
     }
 
 
-def test_fixture_uses_the_exact_approved_defaults(approved_execution_project):
+def test_execution_uses_explicitly_approved_finite_limits(approved_execution_project):
     budget = read_json(approved_execution_project.budget)
-    assert budget["limits"] == EXPECTED_DEFAULT_LIMITS
+    assert budget["limits"] == EXPECTED_FINITE_LIMITS
     assert budget["storage_accounting"] == {
         "count_snapshot_copy_once": True,
         "excluded_artifact_types": ["model-weight"],
@@ -656,6 +660,53 @@ def test_collect_detaches_gpu_run_without_registering_outputs(
     assert state["usage_status"] == "unknown"
     # No output artifacts were registered for the non-settleable run.
     assert result["output_artifacts"] == []
+
+
+def test_gpu_run_without_gpu_cap_collects_and_charges_storage(
+    approved_run_spec, approved_execution_project, monkeypatch
+):
+    executors = executor_module()
+    layout = approved_execution_project
+    budget = read_json(layout.budget)
+    budget["limits"]["gpu_seconds"] = None
+    gate = request_gate(
+        layout,
+        "budget",
+        {
+            "schema_version": 1,
+            "limits": budget["limits"],
+            "storage_accounting": budget["storage_accounting"],
+        },
+    )
+    record_gate_receipt(
+        layout, gate["gate_id"], {"source": "test", "evidence": "no GPU cap"}
+    )
+    monkeypatch.setattr(executors, "_require_gpu_host_readiness", lambda: None)
+    output = layout.root / "gpu-metrics.bin"
+    spec = replace(
+        approved_run_spec,
+        argv=(
+            sys.executable,
+            "-c",
+            f"from pathlib import Path; Path({str(output)!r}).write_bytes(b'metrics')",
+        ),
+        resource_limits={"gpu_seconds": 360_000},
+        output_paths=(output,),
+        expected_artifact_types=("metrics",),
+    )
+    assert executors.execute_run(layout, spec)["status"] == "completed"
+
+    result = executors.collect_run(layout, spec.run_id)
+
+    assert result["status"] == "collected"
+    assert result["output_artifacts"][0]["type"] == "metrics"
+    charged = result["storage_accounting"]["charged_bytes"]
+    assert charged >= output.stat().st_size
+    assert read_json(layout.budget)["consumed"]["storage_bytes"] == charged
+    settlement = read_jsonl(layout.budget_settlements)[-1]
+    assert "gpu_seconds" not in settlement["actual"]
+    assert executors.collect_run(layout, spec.run_id) == result
+    assert read_jsonl(layout.budget_settlements) == [settlement]
 
 
 @pytest.mark.parametrize(

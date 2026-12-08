@@ -74,14 +74,14 @@ scientific criticism, promotion, or final synthesis.
    `environment`, `dependency`, `data`, `interface`, `implementation`,
    `resource`, `timeout`, `numerical`, `evaluation_contract`, or `external`.
    Preserve the failing receipt and evidence.
-7. **Recover only inside authority.** Apply the minimum repair only when its
-   paths, dependencies, scientific meaning, retry count, time, and cost fit
-   both envelopes and the debug budget. Stop with `needs_user` on evaluator,
-   data, metric, primary-mechanism, or scope changes. Record every retry.
+7. **Recover only inside authority.** Keep the repair within approved scope,
+   storage, and any explicit retry or resource limits. Stop with `needs_user`
+   on evaluator, data, metric, primary-mechanism, or scope changes. Record
+   every retry.
 8. **Run the official command only after smoke passes.** Use the exact locked
-   config, seeds, data, evaluator, time limit, and output locations. Enforce the
-   Task Budget Allocation during execution; on a limit, terminate safely and preserve
-   partial artifacts without calling the run complete.
+   config, seeds, data, evaluator, command timeout, and output locations.
+   Enforce the storage allowance and explicitly approved caps. On a limit,
+   terminate safely and preserve the partial artifacts and terminal status.
 9. **Register execution evidence.** Register code patch and hashes, configs,
    environment receipt, dataset/evaluator identities, all command receipts,
    logs, checkpoints, raw predictions, outputs, failures, and actual budget

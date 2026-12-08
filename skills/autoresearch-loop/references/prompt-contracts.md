@@ -31,7 +31,8 @@ Every worker prompt is assembled in this order:
 2. **Research Plan** (internal: `research-charter`): question, scope, success criteria, and constraints;
 3. **Current Task Contract**: cycle/task/candidate/stage identity and goal;
 4. **Change Scope** (internal: `Modification Envelope`): editable, append-only, and read-only paths;
-5. **Task Budget Allocation** (internal: `Budget Slice`): finite task allowance and stop threshold;
+5. **Task Budget Allocation** (internal: `Budget Slice`): explicitly approved
+   task cap when present and the planned resource usage;
 6. **Task Context Pack** (internal: `Context Manifest`): verified task-local artifacts and summaries;
 7. **Evidence Inputs**: exact registered evidence required for the task;
 8. **Output Contract**: `report.md`, declared outputs, and artifact types;

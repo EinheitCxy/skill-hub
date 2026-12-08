@@ -80,10 +80,11 @@ inspect candidate results before locking, or decide promotion.
    shape/interface, tiny-data execution, and artifact writing. Define the
    official command separately with exact config, seed policy, data, evaluator,
    time limit, and output locations. A smoke result is never official evidence.
-7. **Budget the candidate.** Estimate wall time, training time, model calls,
-   monetary cost, GPU type/count/memory, CPU/RAM, storage, and retry/debug
-   allowance. Check the candidate Task Budget Allocation against the approved
-   remaining Resource Budget and parallelism cap.
+7. **Budget the candidate.** Estimate storage and check it against the approved
+   allowance. Record wall time, GPU-hours summed across devices, hardware
+   needs, and the recovery plan. Treat up to 100 GPU-hours of total planned work
+   as routine, and surface larger estimates in the plan. Check additional
+   resource caps when explicitly approved, and verify available parallelism.
 8. **Specify evidence artifacts.** Require immutable code/config hashes,
    environment receipt, dataset/evaluator hashes, command receipts, logs,
    checkpoints, raw predictions, metric inputs/outputs, runtime/cost records,
@@ -120,7 +121,7 @@ results, evaluate a run, or promote Current Best.
 | "The standard split is probably clean." | Verify identities, groups, time, duplicates, preprocessing, and tuning access. |
 | "One run is enough for this quick idea." | Set seed/sample requirements from noise and decision risk. |
 | "Smoke accuracy looks promising." | Smoke validates execution only; exclude it from scientific evidence. |
-| "The GPU estimate can be adjusted later." | Fit the Task Budget Allocation now or return `needs_user`. |
+| "The GPU estimate can be adjusted later." | Record the estimated GPU-hours while planning. Escalate an explicit GPU cap conflict. |
 
 ## Red Flags
 

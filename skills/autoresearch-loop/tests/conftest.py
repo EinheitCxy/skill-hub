@@ -97,7 +97,7 @@ CANDIDATE_PROPOSAL = {
     "debug_depth": 0,
     "scientific_depth": 1,
 }
-PROPOSED_BUDGET_PAYLOAD = {
+FINITE_EXECUTION_BUDGET_PAYLOAD = {
     "schema_version": 1,
     "limits": {
         "wall_seconds": 86_400,
@@ -150,7 +150,7 @@ def approve_envelopes(project_layout):
 @pytest.fixture
 def approve_execution_envelopes(project_layout):
     return _approve_envelopes(
-        project_layout, PROPOSED_BUDGET_PAYLOAD
+        project_layout, FINITE_EXECUTION_BUDGET_PAYLOAD
     )
 
 

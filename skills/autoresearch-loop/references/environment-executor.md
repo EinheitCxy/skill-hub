@@ -56,7 +56,8 @@ Before spawning, the controller also verifies:
 - the official candidate and its active locked Evaluation Contract (`EvaluationSpec`);
 - the immutable evaluation-cycle checkpoint and captured comparison target;
 - input path integrity and output declarations; and
-- an available finite budget reservation for the run.
+- available storage for the run's reservation, plus any explicitly capped
+  resources.
 
 The executor uses `subprocess.Popen(argv, shell=False, ...)`. It does not
 reinterpret argv, install undeclared dependencies, broaden write scope, or ask
@@ -66,10 +67,10 @@ GPU runs are host-backed only. A run declaring `gpu_seconds > 0` or `gpu_type`
 must execute where `/dev/nvidia*`, the NVIDIA driver, and GPU telemetry are
 visible. The default agent sandbox may hide those devices; that is reported as
 `sandbox-no-device` and is not treated as host GPU failure or a reason to use
-CPU fallback. Provider usage that cannot be measured locally is optional audit
-metadata; a reservation may be detached through the control plane when measured
-settlement is not available, but settlement with absent or estimated usage is
-accepted.
+CPU fallback. With the default budget, when GPU usage cannot be measured,
+register the outputs and settle verified storage. Omit unmeasured GPU usage
+from actuals. An explicit GPU cap requires measured usage for settlement. If
+that usage is unavailable, release the reservation through detachment.
 
 ## Durable lifecycle and receipts
 
@@ -91,9 +92,10 @@ Collection registers:
 - every declared output snapshot with its expected artifact type.
 
 All carry run, candidate, EvaluationSpec, and evaluation-cycle provenance.
-Storage accounting charges unique verified run snapshots once, then settles
-the reservation once. Retrying `run` or `collect` resumes the same spec hash
-instead of creating a second execution.
+Storage accounting charges unique verified run snapshots once, even when no
+storage estimate was supplied, then settles the reservation once. Retrying
+`run` or `collect` resumes the same spec hash instead of creating a second
+execution.
 
 ## Invalid examples
 

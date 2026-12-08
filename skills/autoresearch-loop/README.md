@@ -19,8 +19,8 @@ validate `.research/`, and ask the User to approve:
 
 - the **Change Scope** (internal: `Modification Envelope`): editable and read-only paths, commands,
   dependencies, models, network access, and external actions; and
-- the **Resource Budget** (internal: `Budget Envelope`): wall/CPU/GPU time, storage, candidates, retries,
-  debug work, and parallel subagents.
+- the **Resource Budget** (internal: `Budget Envelope`): a storage allowance
+  and any explicitly requested limits.
 
 Provider token counts and dollar cost are not Resource Budget dimensions. When
 the provider exposes them, the controller may retain them as optional audit
@@ -35,18 +35,18 @@ continue to load, while the workflow uses names that describe their purpose:
 | User-facing name | Internal field or interface | Meaning |
 |---|---|---|
 | Change Scope | `Modification Envelope` | What files, commands, dependencies, models, and external actions are allowed |
-| Resource Budget | `Budget Envelope` | Project-wide time, compute, storage, and candidate limits |
+| Resource Budget | `Budget Envelope` | Project-wide storage allowance and explicitly approved limits |
 | Evaluation Contract | `EvaluationSpec` | Locked data, metrics, seeds, samples, regression rules, and evaluator |
 | Research Plan | `research-charter` / Research Charter | Question, scope, success criteria, and constraints |
 | Evidence Registry | `ArtifactStore` | Immutable artifacts, hashes, and provenance |
 | Task Context Pack | `Context Manifest` | Bounded files and evidence a worker may read |
-| Task Budget Allocation | `Budget Slice` | Finite share reserved for one task |
+| Task Budget Allocation | `Budget Slice` | Optional wall-time cap for one task |
 | Experiment Run Contract | `RunSpec` | Exact command, environment, inputs, and outputs for one run |
 | Parallel Worker Limit | `loop-subagent-bound` | Maximum simultaneous subagent tasks |
 | Candidate Under Review | `Provisional Best` | Candidate that passed gates but still needs replication or robustness evidence |
 | Verified Best Candidate | `Current Best` | Candidate eligible as the cycle's comparison point |
 
-Execution cannot start until both limits are recorded. Later scope, budget,
+Execution starts after both approvals are recorded. Later scope, budget,
 Evaluation Contract, model-family, sensitive-data, destructive-action, or
 publication changes pause for another human gate.
 
@@ -301,7 +301,7 @@ Each graph stage declares `task_owner: coordinator|subagent`. A
 Coordinator-owned task records `subagent_model: null`, never receives worker
 events, and never consumes a `loop-subagent-bound` slot. A subagent-owned task
 receives one task-local `brief.md`, one primary skill, at most two capability
-skills, verified Task Context Pack artifacts, a finite Task Budget Allocation, disjoint
+skills, verified Task Context Pack artifacts, a Task Budget Allocation, disjoint
 editable paths, and one `report.md`.
 
 Workers are single-level leaf subagents and cannot spawn subagents or mutate
@@ -477,20 +477,25 @@ No generic metric or threshold is hard-coded in this skill.
 Initialization proposes but does not approve:
 
 ```yaml
-wall_seconds: 86400
-cpu_seconds: 86400
-gpu_seconds: 86400
+wall_seconds: null
+cpu_seconds: null
+gpu_seconds: null
 storage_bytes: 2147483648
-official_candidates: 3
-retries: 3
-debug_candidates: 3
+official_candidates: null
+retries: null
+debug_candidates: null
 loop-subagent-bound: 4
 gpu_type: null
 ```
 
-Concrete task/run reservations and timeouts remain finite. Model weights are
-excluded from charged storage; ordinary run snapshots are hash-verified and
-charged once.
+The hard default is **2 GiB** of charged storage. Use **100 GPU-hours or less**
+as the normal planning range, summed across GPUs. Known usage is recorded and
+estimates guide scheduling. Use `budget_slice.wall_seconds: null` for routine
+tasks. Runs reserve estimated storage and have finite command timeouts.
+Project-specific caps are set through budget approval.
+
+Ordinary run snapshots are hash-verified and charged once. Model-weight
+snapshots are excluded from charged storage.
 
 ## Coordinator-Internal Commands
 
@@ -531,8 +536,11 @@ Provider usage that cannot be measured locally is optional audit metadata; a
 reservation may be detached via `reservation-detach` when measured settlement is
 not available, but settlement with absent or estimated usage is accepted. A
 reservation with a pending or committed budget settlement cannot be detached
-until that settlement is quarantined or settled. GPU requests require host-backed NVIDIA device, driver, and
-telemetry readiness; sandbox execution reports `sandbox-no-device`.
+until that settlement is quarantined or settled. GPU requests require a
+host-backed NVIDIA device, driver, and telemetry readiness. Sandbox execution
+reports `sandbox-no-device`. With the default budget, `run-collect` still
+registers GPU outputs and settles storage when GPU usage cannot be measured.
+An explicit GPU cap requires measured GPU usage for settlement.
 
 `reservation-detach` and the `intent-*` recovery commands bypass the full
 preflight (they exist to repair state a preflight would reject); lightweight

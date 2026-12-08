@@ -587,6 +587,47 @@ def test_official_and_debug_candidate_quotas_have_separate_journal_owners(
     assert scientific["status"] == "official"
 
 
+def test_disk_only_budget_accepts_official_and_debug_candidates(
+    approved_project, tmp_path: Path
+):
+    create_baseline(approved_project)
+    budget = read_json(approved_project.budget)
+    budget["limits"].update(
+        official_candidates=None, retries=None, debug_candidates=None
+    )
+    gate = request_gate(
+        approved_project,
+        "budget",
+        {
+            "schema_version": 1,
+            "limits": budget["limits"],
+            "storage_accounting": budget["storage_accounting"],
+        },
+    )
+    record_gate_receipt(
+        approved_project, gate["gate_id"], {"source": "test", "evidence": "disk-only"}
+    )
+    spec_id = activate_evaluation_spec(approved_project, tmp_path)
+
+    for index in range(4):
+        draft = create_candidate(
+            approved_project,
+            child_proposal(
+                f"debug-{index}",
+                kind="debug",
+                status="draft",
+                evaluation_spec_id=None,
+                debug_depth=1,
+            ),
+        )
+        candidate = create_candidate(
+            approved_project,
+            child_proposal(f"official-{index}", evaluation_spec_id=spec_id),
+        )
+        assert draft["status"] == "draft"
+        assert candidate["status"] == "official"
+
+
 def test_update_uses_exact_patch_and_preserves_scientific_identity(project_layout):
     create_baseline(project_layout)
     candidate = create_candidate(
@@ -1059,6 +1100,21 @@ def test_search_stops_when_budget_or_boundary_requires_user():
         CANDIDATE_FIXTURES,
     )
     assert reasons == ["pending human gate", "official candidate budget exhausted"]
+
+
+def test_search_stops_when_disk_budget_is_exhausted():
+    budget = {
+        "remaining": {
+            "wall_seconds": None,
+            "gpu_seconds": None,
+            "official_candidates": None,
+            "storage_bytes": 0,
+        },
+    }
+
+    assert evaluate_stop_conditions({}, budget, CANDIDATE_FIXTURES) == [
+        "storage budget exhausted"
+    ]
 
 
 def test_all_stop_conditions_keep_fixed_order_and_return_all_reasons():

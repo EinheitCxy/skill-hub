@@ -470,13 +470,13 @@ def test_initialize_creates_required_research_files(tmp_path: Path):
     budget = read_json(layout.budget)
     assert budget["status"] == "unapproved"
     assert budget["limits"] == {
-        "wall_seconds": 86400,
-        "cpu_seconds": 86400,
-        "gpu_seconds": 86400,
+        "wall_seconds": None,
+        "cpu_seconds": None,
+        "gpu_seconds": None,
         "storage_bytes": 2147483648,
-        "official_candidates": 3,
-        "retries": 3,
-        "debug_candidates": 3,
+        "official_candidates": None,
+        "retries": None,
+        "debug_candidates": None,
         "loop-subagent-bound": 4,
         "gpu_type": None,
     }

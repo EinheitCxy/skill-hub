@@ -90,10 +90,10 @@ Opening a task:
 4. verifies every input artifact, requires every declared stage input type,
    and builds a bounded Task Context Pack (`Context Manifest`);
 5. rejects a second open task when the active stage is not parallelizable;
-6. reserves the task Budget Allocation (`Budget Slice`) for every
-   non-control-plane task and, only for a subagent, one Parallel Worker Limit
-   (`loop-subagent-bound`) slot; a control-plane Coordinator
-   task never reserves budget, even after both approvals are recorded;
+6. creates a reservation for every non-control-plane task. A numeric Task
+   Budget Allocation (`Budget Slice`) reserves wall time. Subagents also
+   reserve one Parallel Worker Limit (`loop-subagent-bound`) slot. A
+   control-plane Coordinator task opens without a reservation;
 7. computes and persists the owner and direct model (or `null` for a
    Coordinator), then hashes the task, owner, model, skills,
    reservation, and context into `prompt_hash`;
@@ -148,9 +148,9 @@ verified Evidence Registry (`ArtifactStore`) record and be cited by ID in the
 report; completion
 rejects any report whose cited artifact types do not cover every declared
 `outputs` type, and does not create a typed alias of `report.md`. It validates
-the measured wall time against the Task Budget Allocation (`Budget Slice`),
-settles the reservation, and appends one completion receipt. Provider tokens
-and cost are optional audit metadata: their absence never blocks completion or
+measured wall time against a numeric Task Budget Allocation (`Budget Slice`)
+when one is set, settles measured usage, and appends one completion receipt.
+Provider tokens and cost are optional audit metadata. Their absence never blocks completion or
 causes fabricated usage. A control-plane Coordinator task has no reservation
 and completes without a settlement. A recommendation is evidence, not
 authority to mutate Current Best.

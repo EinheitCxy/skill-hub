@@ -1513,6 +1513,35 @@ def test_task_completion_rejects_usage_above_its_budget_slice(
         complete_task(approved_project, task["task_id"], report)
 
 
+def test_task_with_no_wall_limit_still_settles_actual_usage(
+    approved_project, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+):
+    task = open_budgeted_coordinator_task(
+        approved_project, monkeypatch, task_spec(budget_slice={"wall_seconds": None})
+    )
+    output = input_artifact(approved_project, tmp_path)
+    report = write_report(task, artifact_ids=[output["artifact_id"]])
+    append_model_call(
+        approved_project,
+        model_call(
+            task,
+            "call-without-wall-limit",
+            duration_ms=301_000,
+            tokens=None,
+            cost_usd=None,
+        ),
+    )
+
+    result = complete_task(approved_project, task["task_id"], report)
+
+    assert result["status"] == "completed"
+    assert result["usage"]["duration_ms"] == 301_000
+    budget = read_json(approved_project.budget)
+    assert budget["consumed"]["wall_seconds"] == 301
+    assert task["reservation_id"] not in budget["reservations"]
+    assert complete_task(approved_project, task["task_id"], report) == result
+
+
 def test_completion_orphaned_settlement_is_owner_bound_and_recoverable(
     approved_project,
     monkeypatch: pytest.MonkeyPatch,

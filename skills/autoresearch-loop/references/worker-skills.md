@@ -21,7 +21,7 @@ receipt (path, summary, status, artifact IDs).
 ## Dispatch flow
 
 `autoresearch-loop` (the Coordinator) is the sole dispatcher. It opens each
-worker task with a finite Task Budget Allocation, disjoint editable paths, a
+worker task with a Task Budget Allocation, disjoint editable paths, a
 `brief.md`, and one designated `report.md`. Phase order:
 
 ```

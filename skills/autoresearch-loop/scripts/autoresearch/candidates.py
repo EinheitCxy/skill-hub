@@ -319,6 +319,8 @@ def evaluate_stop_conditions(
         remaining["wall_seconds"]
     ):
         reasons.append("time budget exhausted")
+    if budget_cap_exhausted(remaining.get("storage_bytes")):
+        reasons.append("storage budget exhausted")
     explicit_remaining = budget.get("remaining")
     if (
         isinstance(explicit_remaining, Mapping)
@@ -496,7 +498,7 @@ def _validate_official_envelope(
     projected = dict(existing)
     projected[candidate["candidate_id"]] = dict(candidate)
     official_count = _official_candidate_count(projected.values())
-    if official_count > limits.get("official_candidates", 0):
+    if not budget_cap_allows(limits.get("official_candidates", 0), official_count):
         raise ValueError("official candidate budget exhausted")
 
 
@@ -529,11 +531,11 @@ def _validate_debug_budget(
     if budget.get("status") != "approved":
         return
     limits = budget.get("limits")
-    debug_limit = (
-        limits.get("debug_candidates")
-        if isinstance(limits, Mapping)
-        else None
-    )
+    if not isinstance(limits, Mapping) or "debug_candidates" not in limits:
+        raise ValueError("debug_candidates budget is missing")
+    debug_limit = limits["debug_candidates"]
+    if debug_limit is None:
+        return
     if (
         isinstance(debug_limit, bool)
         or not isinstance(debug_limit, int)

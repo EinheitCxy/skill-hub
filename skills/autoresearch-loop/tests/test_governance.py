@@ -490,12 +490,13 @@ def test_later_budget_approval_rejects_limit_below_committed_usage(
     assert set(budget["reservations"]) == {"active"}
 
 
-def test_budget_accepts_nullable_additive_limits_and_keeps_usage_finite(
+def test_disk_only_budget_keeps_compute_usage_and_enforces_storage(
     project_layout,
 ):
     payload = budget_payload()
-    payload["limits"]["wall_seconds"] = None
-    payload["limits"]["cpu_seconds"] = None
+    payload["limits"].update(
+        wall_seconds=None, cpu_seconds=None, gpu_seconds=None, storage_bytes=10
+    )
     gate = request_gate(project_layout, "budget", payload)
     record_gate_receipt(
         project_layout,
@@ -505,23 +506,63 @@ def test_budget_accepts_nullable_additive_limits_and_keeps_usage_finite(
 
     reserved = reserve_budget(
         project_layout,
-        {"id": "finite-under-null", "wall_seconds": 12.5, "cpu_seconds": 500},
+        {
+            "id": "finite-under-null",
+            "wall_seconds": 12.5,
+            "cpu_seconds": 500,
+            "gpu_seconds": 360_000,
+            "storage_bytes": 10,
+        },
     )
+    with pytest.raises(ValueError, match="storage_bytes reservation exceeds"):
+        reserve_budget(project_layout, {"id": "extra-disk", "storage_bytes": 1})
     settled = settle_budget(
         project_layout,
         "finite-under-null",
-        {"wall_seconds": 11.25, "cpu_seconds": 450},
+        {
+            "wall_seconds": 11.25,
+            "cpu_seconds": 450,
+            "gpu_seconds": 360_000,
+            "storage_bytes": 8,
+        },
     )
 
     assert reserved["limits"]["wall_seconds"] is None
     assert reserved["limits"]["cpu_seconds"] is None
+    assert reserved["limits"]["gpu_seconds"] is None
     assert settled["consumed"]["wall_seconds"] == 11.25
     assert settled["consumed"]["cpu_seconds"] == 450
+    assert settled["consumed"]["gpu_seconds"] == 360_000
+    assert settled["consumed"]["storage_bytes"] == 8
     assert all(
         value is not None
         for counters in (settled["reserved"], settled["consumed"])
         for value in counters.values()
     )
+
+
+def test_gpu_cap_added_before_settlement_requires_measured_run_usage(project_layout):
+    payload = budget_payload()
+    payload["limits"]["gpu_seconds"] = None
+    gate = request_gate(project_layout, "budget", payload)
+    record_gate_receipt(
+        project_layout, gate["gate_id"], {"source": "test", "evidence": "disk-only"}
+    )
+    reservation_id = "run:active-gpu"
+    reserve_budget(project_layout, {"id": reservation_id, "gpu_seconds": 5})
+    payload["limits"]["gpu_seconds"] = 10
+    gate = request_gate(project_layout, "budget", payload)
+    record_gate_receipt(
+        project_layout, gate["gate_id"], {"source": "test", "evidence": "added GPU cap"}
+    )
+
+    with pytest.raises(ValueError, match="measured GPU usage"):
+        settle_budget(project_layout, reservation_id, {"storage_bytes": 1})
+
+    settled = settle_budget(
+        project_layout, reservation_id, {"gpu_seconds": 4, "storage_bytes": 1}
+    )
+    assert settled["consumed"]["gpu_seconds"] == 4
 
 
 def test_fractional_elapsed_limits_and_usage_are_valid(project_layout):
@@ -576,14 +617,14 @@ def test_discrete_usage_rejects_fractional_amounts(approved_project, field):
 @pytest.mark.parametrize(
     ("field", "value"),
     [
-        ("official_candidates", None),
-        ("retries", None),
-        ("debug_candidates", None),
+        ("official_candidates", -1),
+        ("retries", True),
+        ("debug_candidates", 1.5),
         ("loop-subagent-bound", None),
         ("gpu_type", 0),
     ],
 )
-def test_null_is_rejected_outside_additive_limits(
+def test_budget_rejects_invalid_quota_and_policy_limits(
     project_layout, field, value
 ):
     payload = budget_payload()

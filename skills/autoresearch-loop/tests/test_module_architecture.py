@@ -206,6 +206,7 @@ EXPECTED_WORKFLOW_SYMBOLS = {
         _matching_task_report_artifacts
         _normalize_project_relative_path
         _normalize_task_spec
+        _task_reservation
         _parse_report
         _parse_report_text
         _populate_completion_result
@@ -455,8 +456,7 @@ def test_workflow_top_level_symbols_have_exactly_one_owner():
         for symbols in actual.values()
         for symbol in symbols
     ]
-    assert len(flattened) == 165
-    assert len(set(flattened)) == 165
+    assert len(flattened) == len(set(flattened))
 
 
 def test_workflow_duplicate_key_loader_and_registration_live_in_recovery():

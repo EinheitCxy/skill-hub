@@ -944,6 +944,17 @@ def _prepare_settlement_intent(
     if reservation["id"] != reservation_id:
         raise ValueError("budget reservation identity is inconsistent")
     normalized_actual = _normalize_reservation(actual, require_id=False)
+    run_id = _run_id_from_reservation(reservation_id)
+    if (
+        run_id is not None
+        and budget["limits"]["gpu_seconds"] is not None
+        and "gpu_seconds" not in normalized_actual
+        and (
+            reservation.get("gpu_seconds", 0) > 0
+            or reservation.get("gpu_type") is not None
+        )
+    ):
+        raise ValueError("an active GPU cap requires measured GPU usage")
     budget_before = _json_copy(budget, "pre-settlement budget")
     budget_after = _updated_budget_after_settlement(
         budget_before, reservation_id, normalized_actual
@@ -958,7 +969,6 @@ def _prepare_settlement_intent(
         "actual": normalized_actual,
         "settled_at": _normalize_settled_at(settled_at),
     }
-    run_id = _run_id_from_reservation(reservation_id)
     if run_id is not None:
         receipt["run_id"] = run_id
     return {
@@ -1767,7 +1777,10 @@ def _normalize_budget_limits(limits: Mapping[str, Any]) -> JsonObject:
             continue
         normalized[field] = _normalize_additive_amount(value, field)
     for field in QUOTA_BUDGET_FIELDS:
-        normalized[field] = _nonnegative_integer(limits[field], field)
+        value = limits[field]
+        normalized[field] = (
+            None if value is None else _nonnegative_integer(value, field)
+        )
     gpu_type = limits["gpu_type"]
     if gpu_type is not None and (
         not isinstance(gpu_type, str) or not gpu_type

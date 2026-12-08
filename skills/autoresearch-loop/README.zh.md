@@ -13,8 +13,7 @@
 
 - **变更范围**（内部：`Modification Envelope`）：可编辑与只读路径、命令、依赖、
   模型、网络访问与外部动作；以及
-- **资源预算**（内部：`Budget Envelope`）：wall/CPU/GPU 时间、存储、候选、重试、
-  调试工作与并行子智能体。
+- **资源预算**（内部：`Budget Envelope`）：存储额度，以及用户明确设置的其他上限。
 
 Provider 的 token 计数与美元成本并非资源预算维度。当 provider 暴露它们时，控制器可
 作为可选的审计元数据保留；缺失的值从不阻塞 `task-complete`，也绝不被凭空捏造的零
@@ -27,18 +26,18 @@ Provider 的 token 计数与美元成本并非资源预算维度。当 provider 
 | 面向用户的名称 | 内部字段或接口 | 含义 |
 |---|---|---|
 | 变更范围 | `Modification Envelope` | 允许哪些文件、命令、依赖、模型与外部动作 |
-| 资源预算 | `Budget Envelope` | 项目级的时间、算力、存储与候选上限 |
+| 资源预算 | `Budget Envelope` | 项目级存储额度和显式批准的上限 |
 | 评估契约 | `EvaluationSpec` | 锁定的数据、指标、种子、样本、回归规则与评估器 |
 | 研究计划 | `research-charter` / Research Charter | 问题、范围、成功标准与约束 |
 | 证据注册表 | `ArtifactStore` | 不可变工件、哈希与谱系 |
 | 任务上下文包 | `Context Manifest` | 一个工作技能可读取的有界文件与证据 |
-| 任务预算分配 | `Budget Slice` | 为单个任务预留的有限份额 |
+| 任务预算分配 | `Budget Slice` | 单个任务可选的用时上限 |
 | 实验运行契约 | `RunSpec` | 单次运行的精确命令、环境、输入与输出 |
 | 并行工作进程上限 | `loop-subagent-bound` | 同时子智能体任务的最大数 |
 | 候选审查中 | `Provisional Best` | 已通过门禁但仍需复现或稳健性证据的候选 |
 | 已验证最佳候选 | `Current Best` | 有资格作为本 cycle 比较点的候选 |
 
-在两项限制均被记录之前，执行无法开始。此后对范围、预算、评估契约、模型族、敏感数据、
+两项审批记录齐全后即可执行。此后对范围、预算、评估契约、模型族、敏感数据、
 破坏性动作或发布的更改，都会暂停以等待另一次人工门禁。
 
 并非每个 `gate_after` 都暂停用户。此类阶段声明
@@ -264,7 +263,7 @@ ResearchState 推进一个版本，并在一条回执中记录前后两个图哈
 每个图阶段声明 `task_owner: coordinator|subagent`。协调者自有任务记录
 `subagent_model: null`，从不接收工作事件，也从不占用 `loop-subagent-bound` 槽位。
 子智能体拥有的任务获得一份任务本地 `brief.md`、一个主技能、至多两个能力技能、已校验
-的任务上下文包工件、一份有限的任务预算分配、互不重叠的可编辑路径与一份 `report.md`。
+的任务上下文包工件、任务预算分配、互不重叠的可编辑路径与一份 `report.md`。
 
 工作技能是单层叶子子智能体，不能派生子智能体或变更全局状态。
 
@@ -397,19 +396,22 @@ Pareto 成员资格全部通过之后，才进入候选审查中状态。已验�
 初始化只提议但不批准：
 
 ```yaml
-wall_seconds: 86400
-cpu_seconds: 86400
-gpu_seconds: 86400
+wall_seconds: null
+cpu_seconds: null
+gpu_seconds: null
 storage_bytes: 2147483648
-official_candidates: 3
-retries: 3
-debug_candidates: 3
+official_candidates: null
+retries: null
+debug_candidates: null
 loop-subagent-bound: 4
 gpu_type: null
 ```
 
-具体的任务/运行预留与超时保持有限。模型权重不计入收费存储；普通运行快照经哈希校验
-后只收费一次。
+默认硬上限为 **2 GiB** 的工件存储。各 GPU 用时相加，**100 GPU-h 以内**为常规规划
+范围。记录可测用量，并用预估安排调度。常规任务使用 `budget_slice.wall_seconds: null`。
+每次运行预留预计存储，并设置有限的命令超时。项目需要额外上限时，通过预算审批设置。
+
+普通运行快照经哈希校验后只计入一次。模型权重快照不计入存储账本。
 
 ## 协调者内部命令
 
@@ -442,11 +444,10 @@ Codex 调用这些命令；它们并非必需的用户工作流。在被中断�
 `validate` 也是显式的遗留预算迁移边界。识别出的 v0 或早期 v1 的
 `cost_usd`/`model_tokens` 账本会被一次性迁移到仅 wall/resource 的 v1，原始值保留在
 `budget-migrations.jsonl` 中；该迁移幂等，绝不因新任务而再次触发，未知版本 fail
-closed。未知的 provider 用量必须使用 `reservation-detach`，而非零结算；一个带有
-待处理或已提交预算结算的预留，在该结算被隔离或结算之前不能被剥离。GPU 请求需要
-主机端 NVIDIA 设备、驱动与遥测就绪；沙箱执行报告 `sandbox-no-device`。用量未知的
-GPU 运行在 `run-collect` 时剥离其预留，而非登记一个无法结算的运行所不能推进的
-输出。
+closed。一个带有待处理或已提交预算结算的预留，在该结算被隔离或结算之前不能被剥离。
+GPU 请求需要主机端 NVIDIA 设备、驱动与遥测就绪。沙箱执行报告 `sandbox-no-device`。
+默认预算下，GPU 用量未知时 `run-collect` 仍会登记产物并结算存储。项目显式设置
+GPU 上限时，结算需要已测量的 GPU 用量。
 
 `reservation-detach` 与 `intent-*` 恢复命令绕过完整 preflight（它们存在的目的正是
 修复会被 preflight 拒绝的状态）；轻量的追加命令（`record-call`、`worker-event`、

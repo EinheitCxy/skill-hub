@@ -275,15 +275,12 @@ def open_task(
             else None
         )
         reservation = (
-            {
-                "id": reservation_id,
-                **normalized["budget_slice"],
-            }
+            _task_reservation(
+                reservation_id, normalized["budget_slice"], task_owner
+            )
             if reservation_id is not None
             else None
         )
-        if reservation is not None and task_owner == "subagent":
-            reservation["loop-subagent-bound"] = 1
         record: JsonObject = {
             **normalized,
             "research_id": _required_string(state, "research_id"),
@@ -1323,15 +1320,12 @@ def _validate_completion_settlement_source(
             )
         return
     budget_slice = task_before.get("budget_slice")
-    if not isinstance(budget_slice, Mapping):
+    if not isinstance(budget_slice, Mapping) or "wall_seconds" not in budget_slice:
         raise ValueError("completion task budget_slice is invalid")
-    expected_reservation: JsonObject = {
-        "id": intent["reservation_id"],
-        "wall_seconds": budget_slice.get("wall_seconds"),
-    }
-    if task_before.get("task_owner") == "subagent":
-        expected_reservation["loop-subagent-bound"] = 1
     reservation_id = intent["reservation_id"]
+    expected_reservation = _task_reservation(
+        reservation_id, budget_slice, task_before["task_owner"]
+    )
     if actual is None:
         if (
             intent.get("settlement") is not None
@@ -1494,9 +1488,11 @@ def _normalize_task_spec(
     ):
         raise ValueError("budget_slice must contain exactly wall_seconds")
     wall = budget_slice["wall_seconds"]
-    if isinstance(wall, bool) or not isinstance(wall, int) or wall < 0:
+    if wall is not None and (
+        isinstance(wall, bool) or not isinstance(wall, int) or wall < 0
+    ):
         raise ValueError(
-            "budget_slice.wall_seconds must be a non-negative integer"
+            "budget_slice.wall_seconds must be a non-negative integer or null"
         )
     normalized["budget_slice"] = {
         "wall_seconds": wall,
@@ -1991,7 +1987,7 @@ def _validate_task_usage_within_slice(
     task: Mapping[str, Any], actual_usage: Mapping[str, Any]
 ) -> None:
     budget_slice = task.get("budget_slice")
-    if not isinstance(budget_slice, Mapping):
+    if not isinstance(budget_slice, Mapping) or "wall_seconds" not in budget_slice:
         raise ValueError("task budget_slice is invalid")
     wall_seconds = actual_usage.get("wall_seconds")
     if (
@@ -1999,8 +1995,21 @@ def _validate_task_usage_within_slice(
         or isinstance(wall_seconds, bool)
     ):
         raise ValueError("task actual usage is invalid")
-    if wall_seconds > budget_slice.get("wall_seconds"):
+    wall_limit = budget_slice["wall_seconds"]
+    if wall_limit is not None and wall_seconds > wall_limit:
         raise ValueError("task actual wall time exceeds Budget Slice")
+
+
+def _task_reservation(
+    reservation_id: str, budget_slice: Mapping[str, Any], task_owner: str
+) -> JsonObject:
+    reservation: JsonObject = {"id": reservation_id}
+    wall_limit = budget_slice["wall_seconds"]
+    if wall_limit is not None:
+        reservation["wall_seconds"] = wall_limit
+    if task_owner == "subagent":
+        reservation["loop-subagent-bound"] = 1
+    return reservation
 
 
 def _reject_existing_task(task_dir: Path) -> None:
