@@ -1,0 +1,4 @@
+interface:
+  display_name: "Nanolize"
+  short_description: "Slim down existing code while preserving required behavior"
+  default_prompt: "Use $nanolize to simplify this project in place, preserve its public behavior, and verify the changes."

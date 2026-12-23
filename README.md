@@ -13,6 +13,7 @@
 | `paper-review` | 按标题、链接或原文讲解论文；缺原文时主动联网获取 | 问题、方法、证据和局限 |
 | `grad-app-writer` | 根据申请材料起草或修改研究生申请 SoP、PS、简答和补充说明 | 可直接粘贴的正文与独立核查；缺少关键事实时先澄清 |
 | `choose-research` | 比较研究方向并作取舍 | 一个主方向、关键重叠、首个证伪实验和失败响应 |
+| `nanolize` | 为已有项目或模块瘦身 | 只读审计、原地精简或按指定功能重写，报告规模变化与验证缺口 |
 | `commit-helper` | 将混杂改动整理为功能提交 | 逐提交核对、按授权 push；独立分支合并前确认，同步本地 main 并恢复 stash |
 | `result-analyzer` | 分析已产生的反常实验结果 | 核对条件、重算统计、竞争解释及区分实验 |
 | `humanizer` | 保留原意与作者语气，去除 AI 写作痕迹；中英文各走一套规则 | 默认返回核查后的终稿，按需提供对照或修改说明 |
@@ -37,6 +38,7 @@
 
 ## 按需能力
 
+- [nanolize](skills/nanolize/SKILL.md) 借鉴 [NVlabs Nanolize](https://github.com/NVlabs/nanolize) 的按功能精简与行为对照方法，可独立使用。说“只审计”时列出可精简位置和风险，要求“给这个模块瘦身”时默认原地精简并保留行为。仅按明确要求重写或裁剪功能。无需安装上游工具或启动多代理。
 - `experiment-audit`：请求全流程耗时、显存或内存峰值时加载 `references/profiling.md`，覆盖代表输入、冷暖缓存、阶段边界、GPU 同步、统计窗口与峰值口径。诊断 trace 与最终性能测量分开。`profile` 是 skill 工作模式；现有 snapshot 脚本仅在需要项目盘点时用 `--mode orient`，不是 profiler。
 - `teacher`：请求结合源码理解模型时，追踪真实调用链，解释输入输出、tensor shapes 与数学操作并链接代码位置；区分静态推导和运行观测，不强制先做课程规划或测验。
 
@@ -78,7 +80,7 @@ cp skills/autoresearch-loop/agents/research-*.toml ~/.codex/agents/
 uv run python scripts/package_openai_plugin.py
 ```
 
-输出 `dist/skill-hub-0.3.1.zip`。通过支持自定义插件上传的 ChatGPT 插件界面导入。
+输出 `dist/skill-hub-0.4.0.zip`。通过支持自定义插件上传的 ChatGPT 插件界面导入。
 包包含所有技能及其运行资源，排除缓存和本地研究状态。运行能力仍取决于宿主提供的
 代码执行、网络与 subagent 工具；打包不自动提供这些工具。
 
