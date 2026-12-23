@@ -216,7 +216,7 @@ def _validate_official_evaluation(
     report: Mapping[str, Any],
     state: Mapping[str, Any],
 ) -> JsonObject:
-    gate_failure = _first_hard_gate_failure(report)
+    gate_failure = _first_hard_gate_failure(spec, report)
     if gate_failure is not None:
         raise ValueError(
             f"evaluation hard gates failed: {gate_failure}"
@@ -300,7 +300,7 @@ def _require_pareto_membership(
                 or not payload_candidate_id
                 or registered.get("candidate_id")
                 not in {None, payload_candidate_id}
-                or _first_hard_gate_failure(payload) is not None
+                or _first_hard_gate_failure(spec, payload) is not None
             ):
                 continue
             pareto_report = _normalize_pareto_report(payload)

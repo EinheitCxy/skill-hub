@@ -42,17 +42,41 @@ def evaluate_hard_gates(
         raise ValueError("EvaluationSpec hard gates must use the required order")
     if not isinstance(report, Mapping):
         raise ValueError("evaluation report must be an object")
-    return [
+    return _gate_failures(normalized, report)
+
+
+def _gate_failures(spec: Mapping[str, Any], report: Mapping[str, Any]) -> list[str]:
+    failures = [
         f"{name} failed"
         for name, field in HARD_GATES
         if report.get(field) is not True
     ]
 
+    controls = spec.get("evaluator_controls")
+    if not controls:
+        return failures
+
+    rows = report.get("evaluator_controls")
+    expected = {"clean": None, **controls}
+    if not isinstance(rows, Mapping) or set(rows) != set(expected):
+        return failures + ["evaluator control set does not match locked contract"]
+    for name, reason in expected.items():
+        row = rows[name]
+        outcome = "accept" if reason is None else "reject"
+        if (
+            not isinstance(row, Mapping)
+            or row.get("outcome") not in ("accept", "reject")
+            or not isinstance(row.get("evidence"), str)
+            or not row["evidence"].strip()
+        ):
+            failures.append(f"evaluator control {name} unverified")
+        elif row["outcome"] != outcome or row.get("reason") != reason:
+            failures.append(f"evaluator control {name} failed")
+    return failures
+
 
 def _first_hard_gate_failure(
-    report: Mapping[str, Any],
+    spec: Mapping[str, Any], report: Mapping[str, Any]
 ) -> str | None:
-    for name, field in HARD_GATES:
-        if report.get(field) is not True:
-            return f"{name} failed"
-    return None
+    failures = _gate_failures(spec, report)
+    return failures[0] if failures else None

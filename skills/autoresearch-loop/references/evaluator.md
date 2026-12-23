@@ -14,6 +14,49 @@ Verified Best Candidate. An
 implementation defect produces a `debuggable` recommendation and a new
 candidate proposal; it is never repaired inside evaluation.
 
+## Evaluator controls
+
+Use these when scorer validity affects the decision. Before results, the designer
+selects a valid development fixture and one or more parseable faults. Lock the
+fault ID to the exact expected rejection code in the optional EvaluationSpec field.
+The positive control `clean` is implicit and reserved.
+
+```json
+{"evaluator_controls": {"repeat": "duplicate_id", "inflate": "count_mismatch"}}
+```
+
+For example, duplicate a successful episode in place of a different successful
+episode to keep totals fixed. Separately change only the summary count. Use the
+same scoring entry point as the real run. Work on disposable copies, never on
+official data. Keep fixtures and raw diagnostics with the independent evaluator.
+Give the implementer the failing requirement without disclosing held-out inputs.
+Record any exposure that compromises independence.
+
+Within the approved budget, the evaluator runs the checks or verifies registered
+observations from the same evaluator, configuration and fixture revision. Inspect
+the underlying logs. Record actual observations in EvaluationReport, for example
+
+```json
+{
+  "evaluator_controls": {
+    "clean": {"outcome": "accept", "evidence": "controls.log:1"},
+    "repeat": {"outcome": "reject", "reason": "duplicate_id", "evidence": "controls.log:2"},
+    "inflate": {"outcome": "reject", "reason": "count_mismatch", "evidence": "controls.log:3"}
+  }
+}
+```
+
+An accepted fault or wrong behavioral rejection is a failed control. A crash,
+timeout, unavailable fixture or missing receipt leaves a verification gap. Record
+errors as `error` and unrun controls as `unverified` with the cause. Never infer
+a rejection from a process exit code alone. Both failures and gaps prevent
+promotion under this contract. Keep the three existing gates in order.
+
+The controller checks the exact control set, outcomes, rejection reasons and
+nonblank evidence references. It does not execute the scorer or open references.
+The evaluator must verify their contents and report missing evidence. Passing
+these controls establishes sensitivity only to the faults tested.
+
 ## Locked inputs
 
 The active Evaluation Contract (`EvaluationSpec`) fixes:

@@ -46,7 +46,7 @@ def check_evaluation_report(
     )
     spec = validate_active_evaluation_spec(layout, evaluation_spec_id)
     spec = _normalize_evaluation_spec(spec)
-    gate_failure = _first_hard_gate_failure(report)
+    gate_failure = _first_hard_gate_failure(spec, report)
     if gate_failure is not None:
         return [gate_failure]
     state = load_research_state(layout)

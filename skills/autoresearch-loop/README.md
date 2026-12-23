@@ -11,6 +11,10 @@ The durable project-local `.research/` directory is the authority for facts,
 permissions, budgets, evidence, and recovery. Codex is the first Coordinator;
 one long conversation is never system state.
 
+For new or disputed scorers, lock optional [evaluator controls](references/evaluator.md#evaluator-controls)
+before results. The independent evaluator verifies raw observations. Missing or
+mismatched required controls block promotion and Pareto eligibility.
+
 ## Use
 
 Ask Codex to use `$autoresearch-loop` to start, resume, inspect, or govern a

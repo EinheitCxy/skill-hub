@@ -65,6 +65,10 @@ data or metrics, promote Current Best, or write the final narrative.
      evaluator hash, metrics, and comparison target;
    - `evidence_completeness`: raw inputs/outputs, required samples, logs,
      uncertainty inputs, robustness evidence, and receipts.
+   When the spec requires [evaluator controls](../../references/evaluator.md#evaluator-controls),
+   independently verify the clean and faulty observations against the locked
+   evaluator and cite the raw evidence. Missing or mismatched controls block
+   comparison. Report gaps separately from observed behavior failures.
    Stop metric interpretation at the first failed gate and use the locked
    terminal status.
 4. **Compute or independently verify outcomes.** Using the locked evaluator,

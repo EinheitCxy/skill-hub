@@ -76,6 +76,11 @@ inspect candidate results before locking, or decide promotion.
    comparability second, and evidence completeness third. Specify exactly what
    produces `failed`, `inconclusive`, `needs_user`, or a metric-bearing
    evaluation.
+   For a new or changed scorer, or a disputed evaluation, design a clean
+   control and a targeted fault before seeing results. Lock fault IDs and
+   rejection reasons in [evaluator_controls](../../references/evaluator.md#evaluator-controls)
+   when required. Keep fixture contents and raw expected outputs out of the
+   implementation brief. Budget the independent check.
 6. **Separate commands.** Define a cheap smoke command that checks load,
    shape/interface, tiny-data execution, and artifact writing. Define the
    official command separately with exact config, seed policy, data, evaluator,

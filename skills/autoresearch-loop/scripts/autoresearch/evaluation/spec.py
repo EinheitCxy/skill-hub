@@ -59,6 +59,7 @@ EVALUATION_SPEC_OPTIONAL_FIELDS = frozenset(
         "uncertainty_method",
         "evaluation_command",
         "host_requirements",
+        "evaluator_controls",
     }
 )
 
@@ -301,6 +302,16 @@ def _normalize_evaluation_spec(spec: Mapping[str, Any]) -> JsonObject:
         normalized["uncertainty_method"] = _required_string(normalized, "uncertainty_method", "EvaluationSpec")
     if "evaluation_command" in normalized:
         normalized["evaluation_command"] = _string_list(normalized["evaluation_command"], "evaluation_command")
+    if "evaluator_controls" in normalized:
+        controls = _json_object(normalized["evaluator_controls"], "evaluator_controls")
+        if not controls or "clean" in controls or any(
+            not isinstance(key, str) or not key.strip()
+            or not isinstance(reason, str) or not reason.strip()
+            for key, reason in controls.items()
+        ):
+            raise ValueError(
+                "evaluator_controls requires fault IDs and rejection reasons; clean is reserved"
+            )
     if "host_requirements" in normalized:
         normalized["host_requirements"] = _string_list(normalized["host_requirements"], "host_requirements")
     return normalized

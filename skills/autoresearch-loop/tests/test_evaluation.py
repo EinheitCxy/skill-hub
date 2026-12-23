@@ -1656,3 +1656,67 @@ def test_cli_exposes_evaluation_and_promotion_commands(
     assert json.loads(capsys.readouterr().out)["provisional_best"][
         "candidate_id"
     ] == "cand-2"
+
+
+def control_report():
+    return {
+        "clean": {"outcome": "accept", "evidence": "controls.log:1"},
+        "repeat": {"outcome": "reject", "reason": "duplicate_id", "evidence": "controls.log:2"},
+    }
+
+
+@pytest.mark.parametrize("controls", [{}, {"clean": "duplicate_id"}, {"repeat": " "}])
+def test_invalid_control_contract(controls):
+    with pytest.raises(ValueError, match="evaluator_controls"):
+        evaluate_hard_gates(dict(LOCKED_SPEC, evaluator_controls=controls), evaluation_payload())
+
+
+@pytest.mark.parametrize("fault", [
+    "missing", "false_accept", "wrong_reason", "crash", "no_evidence", "clean_rejected",
+])
+def test_control_failures_override_green_flags(fault):
+    spec = dict(LOCKED_SPEC, evaluator_controls={"repeat": "duplicate_id"})
+    rows = control_report()
+    if fault == "missing":
+        del rows["repeat"]
+    elif fault == "false_accept":
+        rows["repeat"]["outcome"] = "accept"
+    elif fault == "wrong_reason":
+        rows["repeat"]["reason"] = "bad_format"
+    elif fault == "crash":
+        rows["repeat"]["outcome"] = "error"
+    elif fault == "no_evidence":
+        rows["repeat"]["evidence"] = " "
+    else:
+        rows["clean"]["outcome"] = "reject"
+    failures = evaluate_hard_gates(spec, evaluation_payload(evaluator_controls=rows))
+    if fault == "missing":
+        assert failures == ["evaluator control set does not match locked contract"]
+    elif fault in {"crash", "no_evidence"}:
+        assert failures == ["evaluator control repeat unverified"]
+    elif fault == "clean_rejected":
+        assert failures == ["evaluator control clean failed"]
+    else:
+        assert failures == ["evaluator control repeat failed"]
+
+
+def test_locked_controls_guard_check_promotion_and_pareto(approved_project, tmp_path):
+    spec = dict(LOCKED_SPEC, evaluator_controls={"repeat": "duplicate_id"})
+    approve_and_lock(approved_project, spec)
+    checkpoint = prepare_candidates(approved_project)["checkpoint_id"]
+    bad = evaluation_payload(checkpoint, report_id="bad", objective=0.99)
+    assert "evaluator control" in check_evaluation_report(approved_project, bad)[0]
+    invalid = register_json_report(
+        approved_project, tmp_path, bad, artifact_type="evaluation-report"
+    )
+    with pytest.raises(ValueError, match="evaluator control"):
+        promote_provisional(approved_project, "cand-2", invalid["artifact_id"])
+    assert read_json(approved_project.state)["provisional_best"] is None
+
+    good = evaluation_payload(checkpoint, evaluator_controls=control_report())
+    assert check_evaluation_report(approved_project, good) == []
+    valid = register_json_report(
+        approved_project, tmp_path, good, artifact_type="evaluation-report"
+    )
+    promote_provisional(approved_project, "cand-2", valid["artifact_id"])
+    assert read_json(approved_project.state)["provisional_best"]["report_artifact_id"] == valid["artifact_id"]

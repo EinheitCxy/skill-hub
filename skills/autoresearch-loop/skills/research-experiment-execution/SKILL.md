@@ -16,6 +16,7 @@ The implementation-and-run worker; implements exactly one approved primary chang
 - task-local `report.md` and a bounded receipt; no keep/discard or Current Best recommendation.
 
 ## Boundaries
+- Do not inspect held-out control fixtures or produce the independent control verdict. Use public smoke inputs for debugging. Report accidental exposure to the evaluator.
 - Does not edit the Evaluation Contract (`EvaluationSpec`), evaluator, metric, dataset, Research Plan, Resource Budget, Coordinator files, or other candidate workspaces; does not interpret metrics as scientific success or promote a candidate.
 - Does not select or promote the Verified Best (Coordinator does).
 - Does not edit other skills' artifacts.

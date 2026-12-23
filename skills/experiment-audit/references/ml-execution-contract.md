@@ -65,6 +65,24 @@ Identify:
 
 Do not equate a generated metrics file with valid metrics when fields can remain `nan` or empty.
 
+### Check whether the evaluator catches a known fault
+
+For a disputed score or a changed evaluator, identify the failure it should
+detect before inspecting candidate results. Use a valid development fixture and
+a disposable copy with one controlled change. Keep the scorer, configuration
+and input format fixed. Never edit official evidence. For example, replace an
+episode with another of the same outcome to test identity checks independently
+of the success total. For latency, inject a known delay inside the timed region
+and compare interleaved clean and delayed trials against a predetermined bound.
+
+Use existing evidence or run only within authorized scope. Report each expected
+and observed outcome, its cause and log location. A clean pass plus rejection
+for the intended reason supports that specific check. Report missed faults or
+wrong reasons as failures. Separate unrun cases, import errors, timeouts and
+unstable baselines as gaps. Withhold a release recommendation if a required
+check fails or remains unverified. Keep held-out fixtures independent of the
+implementation author. Ordinary command lookup needs no fault injection.
+
 ## Runtime Contract
 
 Carry:

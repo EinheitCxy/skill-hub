@@ -6,6 +6,8 @@
 持久的项目本地 `.research/` 目录是事实、权限、预算、证据与恢复的权威来源。Codex 是
 第一个协调者；一段冗长的对话永远不是系统状态。
 
+新增或修改评分器、复查可疑结果时，可在锁定实验前用 [evaluator_controls](references/evaluator.md#evaluator-controls) 指定故障和预期拒绝原因。独立评估者核对正常与故障样本的原始记录。启用后，缺项、原因不符或缺少证据位置的报告不能晋级或参与 Pareto 排名。未启用的契约沿用原流程。
+
 ## 使用
 
 请 Codex 使用 `$autoresearch-loop` 来启动、恢复、检视或治理一个研究项目。协调者会

@@ -41,6 +41,8 @@ Return only the fields needed to make the next action safe.
 
 For a full operational handoff, also include repository identity, fixed/editable/generated boundaries, prerequisites, evidence status, validation results, unrun checks, and the next safe action.
 
+For disputed scores or changed evaluators, use the [known-fault check](references/ml-execution-contract.md#check-whether-the-evaluator-catches-a-known-fault) and distinguish failed controls from verification gaps.
+
 ## Non-Negotiable Evidence
 
 - Prefer current source and config over stale README examples; report conflicts.
