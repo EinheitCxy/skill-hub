@@ -1,4 +1,4 @@
 interface:
   display_name: "Choose Research"
-  short_description: "Choose a research thesis and its first falsification gate"
+  short_description: "Challenge a research thesis and choose its first test"
   default_prompt: "Use $choose-research to help with this task: choose a research thesis and its first falsification gate."

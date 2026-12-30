@@ -9,7 +9,7 @@ description: "Diagnose surprising or conflicting experiment results from data, e
 
 Explain what the available evidence supports, what it does not, and the lowest-cost check that separates the live explanations. Diagnosis alone does not authorize new experiments or code changes. Execute a targeted check when the user has requested or authorized it; otherwise provide its protocol. Route an explicit research-direction decision to `choose-research`.
 
-For a count, metric definition, or arithmetic check, inspect the relevant records or evaluator and report the answer with its denominator (if applicable) and source. Use the comparison workflow below when explaining a difference.
+For a count, metric definition or arithmetic check, inspect the relevant records or evaluator and report the answer with its denominator (if applicable) and source. When a shared name is ambiguous, check the project glossary and decision record against the versioned protocol and actual calculation. Qualify conflicting measures separately before comparing them.
 
 ## Establish the Comparison Contract
 

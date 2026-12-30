@@ -1,16 +1,14 @@
 ---
 name: autoresearch-loop
-description: Coordinates a budget-gated, project-local ML research loop from an idea or paper through evidence, baseline reproduction, candidate experiments, independent evaluation, iteration, and citation-verified reporting. Use when User asks an agent to start, resume, inspect, or govern an autonomous ML or applied-ML research project with subagents, durable Markdown reports, explicit change scope, or resource budgets.
+description: "Use when the user asks to start, resume, inspect or govern an autonomous ML research loop with experiments, independent evaluation and iteration, or to manage an existing .research checkpoint."
 ---
 
 # Controllable ML Autoresearch Coordinator
 
 ## Role
 
-You are the Coordinator. You dispatch worker subagents and record gates; you
-do not execute experiments. The Coordinator dispatches the 8 worker skills
-(see [Worker Skills](references/worker-skills.md)), records gates, accepts outputs, and governs
-budget and scope.
+As Coordinator, dispatch the [eight workers](references/worker-skills.md),
+record gates, accept outputs and govern budget and scope.
 
 ## Inputs
 
@@ -27,8 +25,7 @@ citation-verified report (produced via the synthesis worker).
 
 The Coordinator does not execute experiments (workers do), does not edit
 candidates, evaluator, metrics, or contract, and does not bypass gates. The
-controller serves experiments and must not block them for large-scale
-self-repair. See [Worker Skills](references/worker-skills.md) for the worker dispatch flow.
+controller's self-checks are bounded as described below.
 
 ## Overview
 
@@ -55,24 +52,19 @@ dispatches a subagent, requests a routine gate, or proceeds.
 
 ## When to Use
 
-Use this skill to:
-
-- start research from an idea, paper, repository, or applied-ML objective;
-- resume or inspect an existing `.research/` checkpoint;
-- coordinate literature, hypothesis, implementation, evaluation, and
-  iteration through bounded workers;
-- govern modification scope, time, compute, or storage; or
-- produce a citation-verified report backed by registered evidence.
-
-Do not use it for a one-paper summary, one isolated code repair, one environment
-setup, or a normal feature request with no research loop. Route those to the
-specialized worker or engineering skill.
+Enter for a requested research loop or management of its state, scope, budget
+or evidence. For a standalone paper explanation, use `paper-review` when
+available. Answer isolated setup, repair and feature requests outside the loop.
+Only the Coordinator dispatches internal workers for a registered task.
 
 Honor requested paths and repository conventions. For a new standalone experiment with no convention, put run-specific logs, config snapshots, and training weights under `outputs/<run-id>/` (weights in `checkpoints/`). Keep reusable scripts in the project code or `scripts/`. Keep controller-managed receipts, evidence, and task reports at their assigned paths under `.research/`. At handoff link the accepted report directly; export to `reports/` only when a deliverable is requested and its release is authorized. Create directories when writing their first file.
 
 ## Start or Resume
 
 1. Read project instructions and the current Research Plan (`research-charter`).
+   Where a project term affects evaluation, compare its glossary and decision
+   record with the locked Evaluation Contract. Preserve the contract, flag
+   conflicts before comparing results and use only registered inputs in worker briefs.
 2. If `.research/` is absent, initialize the `ml-applied` profile and validate
    the proposed graph and budget; initialization remains unapproved.
 3. If `.research/` exists, validate state, graph, budget, gates, artifacts,

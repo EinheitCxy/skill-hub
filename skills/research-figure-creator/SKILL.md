@@ -20,7 +20,7 @@ Do not invent, interpolate, or cosmetically adjust measured values to make a fig
 
 1. Map each panel to one claim, a source table or file, and a statistical unit.
 2. Choose controls and aggregation that preserve the experimental comparison; retain sample counts and uncertainty where they affect interpretation.
-3. Name axes with the quantity, direction, and unit. Keep task success, trajectory statistics, contact/grasp measures, and classifier labels distinct unless their relationship is measured and stated.
+3. Name axes with the quantity, direction, and unit. Check glossary terms against each source's protocol. Label different denominators or timing windows separately, even when columns share a name. Keep task success, trajectory statistics, contact/grasp measures, and classifier labels distinct.
 4. Write the caption and nearby body text from the same figure contract. They must agree on conditions, sample count, error representation, and what the result establishes.
 5. Preserve a regeneration entrypoint: source-data location, transformation or script path, parameters, environment, and output location.
 

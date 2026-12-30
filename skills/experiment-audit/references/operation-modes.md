@@ -58,14 +58,7 @@ State when guidance is based on code inspection but the checkpoint was not actua
 
 ## `debug`
 
-1. Capture the exact command and complete relevant error.
-2. Identify the earliest divergence from expected behavior.
-3. Check CLI caps, config precedence, input shapes, device, precision, and competing jobs.
-4. Form one evidence-backed hypothesis.
-5. Run the smallest discriminating check.
-6. Explain the cause before offering a fix.
-
-Do not change multiple tuning variables at once.
+Trace the first divergence from the command and error through CLI caps, config precedence, input shapes, device, precision and competing jobs. Use [root-cause discipline](evidence-and-command-integrity.md#root-cause-discipline) for a direct diagnosis. For ambiguous or intermittent failures, follow [reproduction and verification](reproducing-failures.md) before attributing the fault.
 
 ## `profile`
 

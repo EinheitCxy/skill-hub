@@ -1,0 +1,4 @@
+interface:
+  display_name: "Agent Retrospective"
+  short_description: "Review agent mistakes and test targeted workflow fixes"
+  default_prompt: "Use $retro to review this session and suggest the smallest evidence-backed workflow changes and how to test them."

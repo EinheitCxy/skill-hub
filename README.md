@@ -7,23 +7,38 @@
 | 调用名称 | 用途 | 默认输出 |
 | --- | --- | --- |
 | `teacher` | 学习、练习、测验与源码讲解 | 按请求给学习练习，或源码调用链、形状变化和代码位置 |
-| `experiment-audit` | 审计 ML 运行、评估、报错及性能 | 当前模式的结论与证据；profiling 区分端到端耗时和显存/RAM 峰值口径 |
+| `experiment-audit` | 审计 ML 运行、评估、故障复现及性能 | 运行证据、复现条件、最小验证或耗时与内存峰值口径 |
 | `autoresearch-loop` | 从研究目标到实验、独立评估和迭代 | Coordinator 与 8 个内部 worker；含预算、证据注册、状态恢复和运行索引 |
 | `literature-review` | 多篇文献的证据比较与正式综述 | 围绕问题的比较、来源和证据缺口 |
 | `paper-review` | 按标题、链接或原文讲解论文；缺原文时主动联网获取 | 问题、方法、证据和局限 |
 | `grad-app-writer` | 根据申请材料起草或修改研究生申请 SoP、PS、简答和补充说明 | 可直接粘贴的正文与独立核查；缺少关键事实时先澄清 |
-| `choose-research` | 比较研究方向并作取舍 | 一个主方向、关键重叠、首个证伪实验和失败响应 |
+| `choose-research` | 挑战研究假设、比较方向并作取舍 | 关键反例、会改变结论的问题、方向建议和首个证伪实验 |
 | [`lan-report`](skills/lan-report/SKILL.md) | 发布与排查局域网只读报告和回放 | 内网链接、访问范围、媒体按需加载验证与未验证项 |
 | [`nanolize`](skills/nanolize/SKILL.md) | 精简代码或整理项目目录 | 支持只读审计、目录整理、原地精简和按指定功能重写 |
 | `commit-helper` | 将混杂改动整理为功能提交 | 逐提交核对、按授权 push；独立分支合并前确认，同步本地 main 并恢复 stash |
 | `result-analyzer` | 分析已产生的反常实验结果 | 核对条件、重算统计、竞争解释及区分实验 |
 | `humanizer` | 保留原意与作者语气，去除 AI 写作痕迹；中英文各走一套规则 | 默认返回核查后的终稿，按需提供对照或修改说明 |
 | `research-figure-creator` | 从实验数据制作可重生成的论文图 | 科学问题、统计口径、图文一致性与重生成入口 |
-| `work-journal` | 长任务的持续进度、实验记录与交接 | 一页当前状态、追加式事件日志、证据与决策依据、下一步 |
+| `work-journal` | 长任务交接，或维护项目术语、指标与决策 | 按需提供状态与事件日志，或独立的术语和决策条目 |
+| [`retro`](skills/retro/SKILL.md) | 复盘 Agent 会话、审查 Skill 指令 | 失败证据、最小改法、原例与相邻用例的验证方法 |
 
 入口均为 `skills/<调用名称>/SKILL.md`。详细计划、模板与专门检查项在各 skill 的 `references/` 中按条件加载，不默认逐项读取或调用其他 skills。
 
 同样是评估问题，“为什么运行中断”用 `experiment-audit` 查日志和执行路径；“为什么成功率下降”用 `result-analyzer` 查试次、分母和对照条件。只问成功率怎么算时，直接给定义、分母和来源。
+
+## 从真实问题开始
+
+| 可以这样问 | 工作流和完成标准 |
+| --- | --- |
+| `用 retro 复盘刚才的会话，为什么只读论文却开了实验计划？` | 定位首次偏离请求的事件，区分已知动作和原因猜测。给出最小改法，并用只读讲解与明确要求启动实验两种请求检查选路。 |
+| `用 retro 审一下这个 SKILL.md，哪些规则能删？` | 按[指令审查指南](skills/retro/references/writing-for-agents.md)区分触发条件、执行步骤和验收证据，建议精简重复指令。默认只提建议。 |
+| `用 experiment-audit 给我一套 INT4 偶发 CUDA 报错的复现方案。` | 依照[故障复现指南](skills/experiment-audit/references/reproducing-failures.md)确定目标异常、匹配对照和停止条件。单帧回放只用于定位，闭环结论需要原始评估。 |
+| `用 work-journal 统一 SR 的分母，旧表别动，只给草稿。` | 按[术语与决策指南](skills/work-journal/references/project-terms.md)区分规范、实际计算和旧表，给出边界例与决策依据。单独维护术语无需启动日志。 |
+| `用 choose-research 挑战动态调度这个选题，什么结果会推翻它？` | 先查已知约束，按[决策依赖](skills/choose-research/references/decision-questions.md)只问会影响取舍的问题。只要求质询时，给出反例和最低成本验证即可。 |
+
+项目已有术语表和决策记录时直接沿用。需要新建且已授权写入时，默认用 `GLOSSARY.md` 和 `docs/adr/`。选题、运行审计、结果分析、作图和自动研究循环按需核对项目术语。指标含义以适用版本的评估规范为准，实际计算以代码和记录为证。二者不一致时分开标注，保留历史口径。
+
+这些工作流借鉴了 [Matt Pocock 的 skills](https://github.com/mattpocock/skills) 中的 `writing-for-agents`、`retro`、`diagnosing-bugs`、`domain-modeling` 和 `grilling`，已按科研场景重写，可独立使用。
 
 ## 调用后去哪里找文件
 
@@ -82,7 +97,7 @@ cp skills/autoresearch-loop/agents/research-*.toml ~/.codex/agents/
 uv run python scripts/package_openai_plugin.py
 ```
 
-输出 `dist/skill-hub-0.4.0.zip`。通过支持自定义插件上传的 ChatGPT 插件界面导入。
+输出 `dist/skill-hub-0.5.0.zip`。通过支持自定义插件上传的 ChatGPT 插件界面导入。
 包包含所有技能及其运行资源，排除缓存和本地研究状态。运行能力仍取决于宿主提供的
 代码执行、网络与 subagent 工具；打包不自动提供这些工具。
 
@@ -156,6 +171,12 @@ claude plugin marketplace add EinheitCxy/skill-hub && claude plugin install skil
 `paper-review` 的 HTML 渲染脚本依赖 Pandoc，仅在需要公式文档交付时使用。
 
 ## 验证
+
+[行为回放用例](skills/retro/tests/regression.md)覆盖会话复盘、指令审查、异步故障、选题和指标口径。每例独立运行，记录动作与输出。指定入口可验证执行行为，自动选路需另用未指定 Skill 的请求观察。下面的结构测试会拒绝把用户入口直接指向内部 worker 的样例，不能证明模型实际选对了入口。
+
+```bash
+uv run --with pytest --with pyyaml python -m pytest -q skills/autoresearch-loop/tests/test_coordinator_skill.py skills/autoresearch-loop/tests/test_skill_suite.py
+```
 
 安装了 Codex 官方 skill validator 时，可对各目录执行：
 

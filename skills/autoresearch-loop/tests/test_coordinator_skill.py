@@ -5,6 +5,20 @@ from pathlib import Path
 ROOT = Path(__file__).parents[1]
 
 
+def test_user_routes_exclude_internal_skills():
+    internal = {path.parent.name for path in (ROOT / "skills").rglob("SKILL.md")}
+    rows = [
+        json.loads(line)
+        for line in (ROOT / "routing-eval.jsonl").read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+    for row in rows:
+        assert row["expected_skill"] not in internal, row["intent"]
+    assert sum(row.get("expected_skill") == "autoresearch-loop" for row in rows) >= 3
+    assert sum("autoresearch-loop" in row.get("negative_for", []) for row in rows) >= 2
+    assert any(bool(row.get("expectations")) for row in rows)
+
+
 def test_coordinator_contract_and_routing_are_bounded():
     text = (ROOT / "SKILL.md").read_text(encoding="utf-8")
     assert len(text.splitlines()) <= 365
@@ -53,17 +67,6 @@ def test_coordinator_contract_and_routing_are_bounded():
     assert 'display_name: "Autoresearch Loop"' in metadata
     assert "$autoresearch-loop" in metadata
     assert "allow_implicit_invocation: true" in metadata
-
-    rows = [
-        json.loads(line)
-        for line in (ROOT / "routing-eval.jsonl")
-        .read_text(encoding="utf-8")
-        .splitlines()
-        if line.strip()
-    ]
-    assert sum(row.get("expected_skill") == "autoresearch-loop" for row in rows) >= 3
-    assert sum("autoresearch-loop" in row.get("negative_for", []) for row in rows) >= 2
-    assert any(bool(row.get("expectations")) for row in rows)
 
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     for phrase in (

@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "skill-hub",
-  "version": "0.4.0",
-  "description": "Reusable learning, ML audit, autonomous research loops, evidence review, experiment diagnosis, writing and development skills.",
+  "version": "0.5.0",
+  "description": "Learning, ML debugging, research selection and automation, evidence review, writing, development and agent retrospectives.",
   "author": {
     "name": "EinheitCxy",
     "url": "https://github.com/EinheitCxy"
@@ -13,7 +13,7 @@
       "interface": {
         "displayName": "Skill Hub",
         "shortDescription": "学习、审计、自动研究循环与开发工作流",
-        "longDescription": "包含 autoresearch-loop Coordinator、8 个内部 worker，以及按需学习、ML 审计、文献比较、结果诊断与开发工作流。所有 skill 与运行资源由 Skill Hub 统一分发。",
+        "longDescription": "包含自动研究循环及 8 个内部 worker，支持学习、选题质询、文献比较、ML 故障复现、指标定义、结果诊断、写作、开发与 Agent 会话复盘。",
         "developerName": "EinheitCxy",
         "category": "Productivity"
       }

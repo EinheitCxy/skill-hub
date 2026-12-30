@@ -1,11 +1,17 @@
 ---
 name: work-journal
-description: Keep a human-readable work journal during long-running tasks, with experiments, observed results, decision rationale, and concrete next steps. Use when the user wants ongoing progress visibility, an experiment diary, or a handoff of extended work; not for a one-off answer or routine short edit.
+description: "Use when the user requests ongoing progress records, an experiment diary, a handoff of extended work, or help defining and maintaining a project's shared terminology, metric definitions or decision records."
 ---
 
 # Work Journal
 
-Keep the user informed about actions, results, evidence, and next steps. Write in the user's language. Journaling supports execution without expanding experiment or publication permissions.
+Write in the user's language. Recording work does not authorize experiments or publication.
+
+## Choose the record
+
+- For project terminology, metric definitions or durable decisions, use [Project terms and decisions](references/project-terms.md). If that is the whole request, return the requested entries or edits and stop before journal setup.
+- For a one-off metric question, explain the definition and its source. For a session retrospective about preventing agent mistakes, use `retro` if available. Neither request starts a journal.
+- For ongoing work or a handoff, continue below. Link existing definitions and decisions from the relevant event rather than copying them into the log.
 
 ## Start or resume
 
