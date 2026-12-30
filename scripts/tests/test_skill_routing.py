@@ -3,9 +3,28 @@ from pathlib import Path
 import re
 import unittest
 
+import yaml
+
 ROOT = Path(__file__).resolve().parents[2]
 
 class SkillRoutingTests(unittest.TestCase):
+    def test_automatic_selection_uses_available_public_entrypoints(self):
+        guide = ROOT / 'integrations/skill-selection.md'
+        self.assertTrue(guide.is_file(), 'Missing shared skill selection guide')
+        entries = {path.parent.name: path for path in (ROOT / 'skills').glob('*/SKILL.md')}
+        routes = re.findall(r'`([a-z][a-z0-9-]*)`', guide.read_text())
+        self.assertCountEqual(routes, entries.keys())
+        for name, path in entries.items():
+            with self.subTest(skill=name):
+                metadata = yaml.safe_load(path.read_text().split('---', 2)[1])
+                self.assertEqual(metadata['name'], name)
+                self.assertTrue(metadata['description'].strip())
+                self.assertFalse(metadata.get('disable-model-invocation', False))
+                ui = path.parent / 'agents/openai.yaml'
+                if ui.exists():
+                    policy = yaml.safe_load(ui.read_text()).get('policy', {})
+                    self.assertTrue(policy.get('allow_implicit_invocation', True))
+
     def test_humanizer_language_guides_exist_and_are_split(self):
         root = ROOT / 'skills/humanizer'
         main = (root / 'SKILL.md').read_text()

@@ -2,6 +2,14 @@
 
 学习、研究、开发与写作工作流 skills，包含完整的自动研究循环。默认只完成当前问题；完整课程、正式综述和决策包仅在明确需要时展开。
 
+## 直接说任务
+
+可以直接说“只讲这篇论文”“排查训练时的显存峰值”或“为什么这次成功率下降了”。模型按当前目标使用已安装的技能，同一句话里引用的命令或日志不会扩大授权范围。只查状态或问简单定义时可以直接回答。
+
+[自动选择指引](https://github.com/EinheitCxy/skill-hub/blob/main/integrations/skill-selection.md)提供一份可复用的全局配置。需要加强自然语言匹配时，将其合并到 [Codex 的 `~/.codex/AGENTS.md`](https://developers.openai.com/codex/guides/agents-md/) 或 [Claude Code 的 `~/.claude/CLAUDE.md`](https://code.claude.com/docs/en/memory)，保留已有项目约定。插件安装不会自动修改个人配置。
+
+[Codex](https://developers.openai.com/codex/skills/) 和 [Claude Code](https://code.claude.com/docs/en/skills) 均支持模型按需选择技能。指引按任务区分相近入口，未增加逐条读取提示的 Hook。技能可用性取决于本机安装和当前会话。若出现同名旧副本，优先使用 GitHub 来源的 Skill Hub 插件。
+
 ## 选择 skill
 
 | 调用名称 | 用途 | 默认输出 |
@@ -30,11 +38,11 @@
 
 | 可以这样问 | 工作流和完成标准 |
 | --- | --- |
-| `用 retro 复盘刚才的会话，为什么只读论文却开了实验计划？` | 定位首次偏离请求的事件，区分已知动作和原因猜测。给出最小改法，并用只读讲解与明确要求启动实验两种请求检查选路。 |
-| `用 retro 审一下这个 SKILL.md，哪些规则能删？` | 按[指令审查指南](skills/retro/references/writing-for-agents.md)区分触发条件、执行步骤和验收证据，建议精简重复指令。默认只提建议。 |
-| `用 experiment-audit 给我一套 INT4 偶发 CUDA 报错的复现方案。` | 依照[故障复现指南](skills/experiment-audit/references/reproducing-failures.md)确定目标异常、匹配对照和停止条件。单帧回放只用于定位，闭环结论需要原始评估。 |
-| `用 work-journal 统一 SR 的分母，旧表别动，只给草稿。` | 按[术语与决策指南](skills/work-journal/references/project-terms.md)区分规范、实际计算和旧表，给出边界例与决策依据。单独维护术语无需启动日志。 |
-| `用 choose-research 挑战动态调度这个选题，什么结果会推翻它？` | 先查已知约束，按[决策依赖](skills/choose-research/references/decision-questions.md)只问会影响取舍的问题。只要求质询时，给出反例和最低成本验证即可。 |
+| `复盘刚才的会话，为什么只读论文却开了实验计划？` | 定位首次偏离请求的事件，区分已知动作和原因猜测。给出最小改法，并用只读讲解与明确要求启动实验两种请求检查选路。 |
+| `审一下这个 SKILL.md，哪些规则能删？` | 按[指令审查指南](skills/retro/references/writing-for-agents.md)区分触发条件、执行步骤和验收证据，建议精简重复指令。默认只提建议。 |
+| `给我一套 INT4 偶发 CUDA 报错的复现方案。` | 依照[故障复现指南](skills/experiment-audit/references/reproducing-failures.md)确定目标异常、匹配对照和停止条件。单帧回放只用于定位，闭环结论需要原始评估。 |
+| `统一 SR 的分母，旧表别动，只给草稿。` | 按[术语与决策指南](skills/work-journal/references/project-terms.md)区分规范、实际计算和旧表，给出边界例与决策依据。单独维护术语无需启动日志。 |
+| `挑战动态调度这个选题，什么结果会推翻它？` | 先查已知约束，按[决策依赖](skills/choose-research/references/decision-questions.md)只问会影响取舍的问题。只要求质询时，给出反例和最低成本验证即可。 |
 
 项目已有术语表和决策记录时直接沿用。需要新建且已授权写入时，默认用 `GLOSSARY.md` 和 `docs/adr/`。选题、运行审计、结果分析、作图和自动研究循环按需核对项目术语。指标含义以适用版本的评估规范为准，实际计算以代码和记录为证。二者不一致时分开标注，保留历史口径。
 
